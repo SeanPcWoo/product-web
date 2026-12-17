@@ -1,0 +1,131 @@
+---
+title: txgbe（WX1820 万兆）
+description: 网讯科技（Wangxun）· PCIe 万兆
+---
+
+export const boards = [
+  {
+    name: 'WX1820',
+    vendor: '网讯科技（Wangxun）',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '10 GbE',         code: false },
+      { label: '总线',    value: 'PCIe Gen3 x8',   code: false },
+      { label: 'PCI ID',  value: '0x8088:0x2001',  code: true  },
+      { label: '接口',    value: 'SFP+',            code: false },
+    ],
+    notes: [
+      'SFP+ 接口，支持光模块及 DAC 铜缆',
+      '支持 SR-IOV 虚拟化',
+      '支持 RSS 多队列分流',
+      '支持 VLAN 硬件卸载',
+    ],
+    snippetTitle: '驱动入口',
+    snippet:
+`/* PCIe 设备自动枚举，驱动加载后创建 eth0, eth1... */
+txgbe_init_module();`,
+  },
+  {
+    name: 'SP1000',
+    vendor: '网讯科技（Wangxun）',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '10 GbE',         code: false },
+      { label: '总线',    value: 'PCIe Gen3 x8',   code: false },
+      { label: 'PCI ID',  value: '0x8088:0x1001',  code: true  },
+      { label: '接口',    value: 'SFP+ / XAUI',    code: false },
+    ],
+    notes: [
+      '支持 XAUI、SGMII、KR/KX/KX4 多种背板接口',
+      '支持 SR-IOV 虚拟化',
+    ],
+  },
+]
+
+<PlatformHero
+  product="nic-driver/txgbe"
+  armory="http://10.7.1.31/acohub/armory/package/nic_drv/txgbe_nic_drv/3.6.9-beta"
+  stats={[
+    { value: "10 GbE", label: "网口速率" },
+    { value: "PCIe Gen3", label: "总线接口" },
+    { value: "SR-IOV", label: "虚拟化" },
+    { value: "国产", label: "自主可控" },
+  ]}
+/>
+
+<ArmoryFetch pkg="libtxgbe" command="armory get @nic_drv/txgbe_nic_drv@3.6.9-beta" detailHref="http://10.7.1.31/acohub/armory/package/nic_drv/txgbe_nic_drv/3.6.9-beta" />
+
+## 安装与加载
+
+txgbe 驱动支持两种使用方式，根据 BSP 类型选择：
+
+### 方式一：静态库
+
+将驱动编译为静态库 `libtxgbe.a`，随 BSP 一起编译链接。
+
+在 BSP Makefile 中添加链接依赖：
+
+```makefile
+LOCAL_DEPEND_LIB := \
+    ... \
+    -ltxgbe \
+    -Wl,--whole-archive \
+    -llinuxcompat \
+    -Wl,--no-whole-archive \
+    ...
+```
+
+在 BSP 启动函数中调用入口函数：
+
+```c
+VOID bspBoardNetifAttch(VOID)
+{
+    extern int txgbe_init_module(void);
+    txgbe_init_module();
+}
+```
+
+### 方式二：内核模块（.ko）
+
+将驱动编译为独立内核模块 `txgbe.ko`，运行时动态加载：
+
+```bash
+# 加载驱动模块
+insmod txgbe.ko
+
+# 卸载
+rmmod txgbe
+```
+
+加载后驱动自动枚举 PCIe 总线上的 WX1820 / SP1000 设备，按顺序创建 `eth0`、`eth1`...
+
+## 支持型号
+
+<BoardTabs boards={boards} />
+
+## 支持设备列表
+
+txgbe 驱动支持以下网讯万兆以太网控制器：
+
+| 型号 | PCI Device ID | 接口 | 备注 |
+|------|---------------|------|------|
+| WX1820 | 0x2001 | SFP+ | 主流万兆型号 |
+| SP1000 | 0x1001 | SFP+ / XAUI | 背板互联型号 |
+
+Vendor ID 均为 `0x8088`。
+
+## 已知问题
+
+<IssueList>
+  <Issue status="open">SR-IOV 场景下，VF 同时开启混杂模式时可能跨 VLAN 收包，建议避免在多 VLAN 环境下对 VF 开启混杂模式</Issue>
+</IssueList>
+
+## 最新更新
+
+<ChangelogEntry version="1.3.6.9" date="2025-11-06" type="patch">
+
+- 修复 SR-IOV 场景 VF 混杂模式下跨 VLAN 收包问题
+- 修复 `ethtool -K rx-all on` 错误开启混杂模式的问题
+- 修复 QinQ 双层 VLAN 报文导致 TX 单元挂起的问题
+
+</ChangelogEntry>

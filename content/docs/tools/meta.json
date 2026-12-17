@@ -1,0 +1,17 @@
+{
+  "title": "网络工具",
+  "description": "ifethtool、xgro 等网络配置与调试工具",
+  "icon": "Terminal",
+  "root": true,
+  "pages": [
+    "---网络工具---",
+    "index",
+    "---工具列表---",
+    "ifethtool",
+    "vndbind",
+    "xgro",
+    "netfirewall",
+    "linuxptp",
+    "pppd"
+  ]
+}

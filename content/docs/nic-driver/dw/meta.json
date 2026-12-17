@@ -1,0 +1,14 @@
+{
+  "title": "DesignWare GMAC",
+  "defaultOpen": false,
+  "pages": [
+    "index",
+    "getting-started",
+    "platform-support",
+    "mii-bus-development",
+    "shared-mdio",
+    "faq",
+    "changelog",
+    "platforms"
+  ]
+}

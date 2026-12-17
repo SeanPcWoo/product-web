@@ -1,0 +1,5 @@
+{
+  "title": "性能优化",
+  "defaultOpen": false,
+  "pages": ["throughput", "latency"]
+}

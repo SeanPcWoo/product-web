@@ -1,0 +1,277 @@
+---
+title: RK3588
+description: Rockchip · ARM Cortex-A76/A55 八核 · 2.4GHz
+---
+
+export const boards = [
+  {
+    name: 'Rockchip EVB',
+    vendor: 'Rockchip 官方评估板',
+    status: 'stable',
+    diffs: [
+      { label: 'PHY 型号',  value: 'RTL8211F',          code: false },
+      { label: 'PHY 地址',  value: '0x00 / 0x01',       code: true  },
+      { label: 'PHY 接口',  value: 'RGMII_ID',           code: true  },
+      { label: '参考时钟',  value: '125 MHz (内部 PLL)', code: false },
+    ],
+    notes: [
+      'GMAC0 PHY 地址 0x00，GMAC1 PHY 地址 0x01',
+      'TX/RX delay 由 SoC 内部 IOdomain 提供',
+    ],
+    snippet:
+`gmac0: ethernet@fe1b0000 {
+  compatible = "rockchip,rk3588-gmac", "snps,dwmac-4.20a";
+  reg = <0x0 0xfe1b0000 0x0 0x10000>;
+  interrupts = <GIC_SPI 227 IRQ_TYPE_LEVEL_HIGH>,
+          <GIC_SPI 226 IRQ_TYPE_LEVEL_HIGH>;
+  interrupt-names = "macirq", "eth_wake_irq";
+  rockchip,grf = <&sys_grf>;
+  rockchip,php_grf = <&php_grf>;
+  clocks = <&cru CLK_GMAC_125M>, <&cru CLK_GMAC_50M>,
+      <&cru PCLK_GMAC0>, <&cru ACLK_GMAC0>,
+      <&cru CLK_GMAC0_PTP_REF>;
+  clock-names = "stmmaceth", "clk_mac_ref",
+          "pclk_mac", "aclk_mac",
+          "ptp_ref";
+  resets = <&cru SRST_A_GMAC0>;
+  reset-names = "stmmaceth";
+  power-domains = <&power RK3588_PD_GMAC>;
+
+  snps,mixed-burst;
+  snps,tso;
+
+  snps,axi-config = <&gmac0_stmmac_axi_setup>;
+  snps,mtl-rx-config = <&gmac0_mtl_rx_setup>;
+  snps,mtl-tx-config = <&gmac0_mtl_tx_setup>;
+  status = "disabled";
+
+  mdio0: mdio {
+    compatible = "snps,dwmac-mdio";
+    #address-cells = <0x1>;
+    #size-cells = <0x0>;
+  };
+
+  gmac0_stmmac_axi_setup: stmmac-axi-config {
+    snps,wr_osr_lmt = <4>;
+    snps,rd_osr_lmt = <8>;
+    snps,blen = <0 0 0 0 16 8 4>;
+  };
+
+  gmac0_mtl_rx_setup: rx-queues-config {
+    snps,rx-queues-to-use = <1>;
+    queue0 {};
+  };
+
+  gmac0_mtl_tx_setup: tx-queues-config {
+    snps,tx-queues-to-use = <1>;
+    queue0 {};
+  };
+};
+gmac1: ethernet@fe1c0000 {
+  compatible = "rockchip,rk3588-gmac", "snps,dwmac-4.20a";
+  reg = <0x0 0xfe1c0000 0x0 0x10000>;
+  interrupts = <GIC_SPI 234 IRQ_TYPE_LEVEL_HIGH>,
+          <GIC_SPI 233 IRQ_TYPE_LEVEL_HIGH>;
+  interrupt-names = "macirq", "eth_wake_irq";
+  rockchip,grf = <&sys_grf>;
+  rockchip,php_grf = <&php_grf>;
+  clocks = <&cru CLK_GMAC_125M>, <&cru CLK_GMAC_50M>,
+      <&cru PCLK_GMAC1>, <&cru ACLK_GMAC1>,
+      <&cru CLK_GMAC1_PTP_REF>;
+  clock-names = "stmmaceth", "clk_mac_ref",
+          "pclk_mac", "aclk_mac",
+          "ptp_ref";
+  resets = <&cru SRST_A_GMAC1>;
+  reset-names = "stmmaceth";
+  power-domains = <&power RK3588_PD_GMAC>;
+
+  snps,mixed-burst;
+  snps,tso;
+
+  snps,axi-config = <&gmac1_stmmac_axi_setup>;
+  snps,mtl-rx-config = <&gmac1_mtl_rx_setup>;
+  snps,mtl-tx-config = <&gmac1_mtl_tx_setup>;
+  status = "disabled";
+
+  mdio1: mdio {
+    compatible = "snps,dwmac-mdio";
+    #address-cells = <0x1>;
+    #size-cells = <0x0>;
+  };
+
+  gmac1_stmmac_axi_setup: stmmac-axi-config {
+    snps,wr_osr_lmt = <4>;
+    snps,rd_osr_lmt = <8>;
+    snps,blen = <0 0 0 0 16 8 4>;
+  };
+
+  gmac1_mtl_rx_setup: rx-queues-config {
+    snps,rx-queues-to-use = <1>;
+    queue0 {};
+  };
+
+  gmac1_mtl_tx_setup: tx-queues-config {
+    snps,tx-queues-to-use = <1>;
+    queue0 {};
+  };
+};`,
+  },
+  {
+    name: '创龙 TL3588',
+    vendor: '创龙科技',
+    status: 'stable',
+    diffs: [
+      { label: 'PHY 型号',  value: 'RTL8211F',          code: false },
+      { label: 'PHY 地址',  value: '0x00 / 0x01',       code: true  },
+      { label: 'PHY 接口',  value: 'RGMII_ID',           code: true  },
+      { label: 'PHY 复位',  value: 'GPIO4_B3',           code: true  },
+    ],
+    notes: [
+      'PHY 复位 GPIO 为 GPIO4_B3，BSP 需上电后拉高并延迟 100ms',
+    ],
+    snippet:
+`gmac0: ethernet@fe1b0000 {
+  compatible = "rockchip,rk3588-gmac", "snps,dwmac-4.20a";
+  reg = <0x0 0xfe1b0000 0x0 0x10000>;
+  interrupts = <GIC_SPI 227 IRQ_TYPE_LEVEL_HIGH>,
+          <GIC_SPI 226 IRQ_TYPE_LEVEL_HIGH>;
+  interrupt-names = "macirq", "eth_wake_irq";
+  rockchip,grf = <&sys_grf>;
+  rockchip,php_grf = <&php_grf>;
+  clocks = <&cru CLK_GMAC_125M>, <&cru CLK_GMAC_50M>,
+      <&cru PCLK_GMAC0>, <&cru ACLK_GMAC0>,
+      <&cru CLK_GMAC0_PTP_REF>;
+  clock-names = "stmmaceth", "clk_mac_ref",
+          "pclk_mac", "aclk_mac",
+          "ptp_ref";
+  resets = <&cru SRST_A_GMAC0>;
+  reset-names = "stmmaceth";
+  power-domains = <&power RK3588_PD_GMAC>;
+
+  snps,mixed-burst;
+  snps,tso;
+
+  snps,axi-config = <&gmac0_stmmac_axi_setup>;
+  snps,mtl-rx-config = <&gmac0_mtl_rx_setup>;
+  snps,mtl-tx-config = <&gmac0_mtl_tx_setup>;
+  status = "disabled";
+
+  mdio0: mdio {
+    compatible = "snps,dwmac-mdio";
+    #address-cells = <0x1>;
+    #size-cells = <0x0>;
+  };
+
+  gmac0_stmmac_axi_setup: stmmac-axi-config {
+    snps,wr_osr_lmt = <4>;
+    snps,rd_osr_lmt = <8>;
+    snps,blen = <0 0 0 0 16 8 4>;
+  };
+
+  gmac0_mtl_rx_setup: rx-queues-config {
+    snps,rx-queues-to-use = <1>;
+    queue0 {};
+  };
+
+  gmac0_mtl_tx_setup: tx-queues-config {
+    snps,tx-queues-to-use = <1>;
+    queue0 {};
+  };
+};
+
+gmac1: ethernet@fe1c0000 {
+  compatible = "rockchip,rk3588-gmac", "snps,dwmac-4.20a";
+  reg = <0x0 0xfe1c0000 0x0 0x10000>;
+  interrupts = <GIC_SPI 234 IRQ_TYPE_LEVEL_HIGH>,
+          <GIC_SPI 233 IRQ_TYPE_LEVEL_HIGH>;
+  interrupt-names = "macirq", "eth_wake_irq";
+  rockchip,grf = <&sys_grf>;
+  rockchip,php_grf = <&php_grf>;
+  clocks = <&cru CLK_GMAC_125M>, <&cru CLK_GMAC_50M>,
+      <&cru PCLK_GMAC1>, <&cru ACLK_GMAC1>,
+      <&cru CLK_GMAC1_PTP_REF>;
+  clock-names = "stmmaceth", "clk_mac_ref",
+          "pclk_mac", "aclk_mac",
+          "ptp_ref";
+  resets = <&cru SRST_A_GMAC1>;
+  reset-names = "stmmaceth";
+  power-domains = <&power RK3588_PD_GMAC>;
+
+  snps,mixed-burst;
+  snps,tso;
+
+  snps,axi-config = <&gmac1_stmmac_axi_setup>;
+  snps,mtl-rx-config = <&gmac1_mtl_rx_setup>;
+  snps,mtl-tx-config = <&gmac1_mtl_tx_setup>;
+  status = "disabled";
+
+  mdio1: mdio {
+    compatible = "snps,dwmac-mdio";
+    #address-cells = <0x1>;
+    #size-cells = <0x0>;
+  };
+
+  gmac1_stmmac_axi_setup: stmmac-axi-config {
+    snps,wr_osr_lmt = <4>;
+    snps,rd_osr_lmt = <8>;
+    snps,blen = <0 0 0 0 16 8 4>;
+  };
+
+  gmac1_mtl_rx_setup: rx-queues-config {
+    snps,rx-queues-to-use = <1>;
+    queue0 {};
+  };
+
+  gmac1_mtl_tx_setup: tx-queues-config {
+    snps,tx-queues-to-use = <1>;
+    queue0 {};
+  };
+};`,
+  },
+]
+
+<PlatformHero
+  product="nic-driver/dw"
+  armory="http://10.7.1.31/acohub/armory/"
+  stats={[
+    { value: "1G×2", label: "双网口" },
+    { value: "RGMII", label: "PHY 接口" },
+    { value: "RSS", label: "多队列" },
+    { value: "PTP", label: "硬件时间戳" },
+  ]}
+/>
+
+## 板卡配置
+
+<BoardTabs boards={boards} />
+
+## SoC 级说明
+
+### 网口映射
+
+| 网口 | 控制器基地址 | IRQ |
+|------|------------|-----|
+| eth0 (GMAC0) | `0xFE1B0000` | 227 |
+| eth1 (GMAC1) | `0xFE1C0000` | 228 |
+
+### 时钟配置
+
+RK3588 GMAC 时钟由 `CLK_GMAC0/1` 提供，默认 125 MHz。TX/RX delay 通过 `IODOMAIN` 和 `GRF` 寄存器控制，驱动默认配置 `TX delay=0x30, RX delay=0x11`，可根据 PCB 走线调整。
+
+### 多队列 RSS
+
+RK3588 支持 4 发 / 4 收队列，可通过 `NIC_IOCTL_SET_RSS` 启用多核接收分流：
+
+```c
+nic_rss_cfg_t rss = { .rx_queues = 4, .tx_queues = 4,
+                      .hash_type = NIC_RSS_HASH_TCP4 };
+nic_ioctl(&g_nic, NIC_IOCTL_SET_RSS, &rss);
+```
+
+## 已知问题
+
+<IssueList>
+  <Issue status="open">双网口同时满速时，偶发 GMAC1 RX FIFO 溢出，建议限速至 950 Mbps</Issue>
+</IssueList>
+
+[← 返回 DW GMAC 更新日志](/docs/nic-driver/dw/changelog)

@@ -1,0 +1,135 @@
+---
+title: igb（i210 / i350）
+description: Intel · PCIe 千兆 · i210 / i211 / i350
+---
+
+export const boards = [
+  {
+    name: 'i210',
+    vendor: 'Intel',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '1 GbE',         code: false },
+      { label: '总线',    value: 'PCIe Gen2 x1',   code: false },
+      { label: '接口',    value: 'RJ45 / SFP',     code: false },
+      { label: 'PTP',     value: '支持',            code: false },
+    ],
+    notes: [
+      '支持 Copper（RJ45）、Fiber（SFP）、SerDes、SGMII 多种物理层',
+      '支持 IEEE 1588 PTP 硬件时间戳',
+      '支持 Wake-on-LAN、MSI-X 中断',
+    ],
+  },
+  {
+    name: 'i211',
+    vendor: 'Intel',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '1 GbE',         code: false },
+      { label: '总线',    value: 'PCIe Gen2 x1',   code: false },
+      { label: '接口',    value: 'RJ45',           code: false },
+      { label: 'TX/RX 队列', value: '4',          code: false },
+    ],
+    notes: [
+      'i211 是 i210 的精简版，去掉了 Flash 存储和部分高级功能',
+      'TX/RX 队列数为 4（i210 为 8），适合成本敏感场景',
+      '不支持 SR-IOV',
+    ],
+  },
+  {
+    name: 'i350',
+    vendor: 'Intel',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '1 GbE ×2/×4',   code: false },
+      { label: '总线',    value: 'PCIe Gen2 x4',   code: false },
+      { label: '接口',    value: 'RJ45 / SFP',     code: false },
+      { label: 'SR-IOV',  value: '8 VF / port',    code: false },
+    ],
+    notes: [
+      'i350 为多口网卡（-T2 双口、-T4 四口），每口独立 PCIe Function',
+      '支持 SR-IOV 虚拟化，最多 8 个 VF/port',
+      '支持 IEEE 1588 PTP 和 Energy Efficient Ethernet (EEE)',
+    ],
+  },
+]
+
+<PlatformHero
+  product="nic-driver/igb"
+  armory="http://10.7.1.31/acohub/armory/package/nic_drv/intel_nic_drv/1.0.1?tab=versions"
+  stats={[
+    { value: "1 GbE", label: "网口速率" },
+    { value: "PCIe", label: "总线接口" },
+    { value: "PTP", label: "硬件时间戳" },
+    { value: "SR-IOV", label: "虚拟化" },
+  ]}
+/>
+
+<ArmoryFetch pkg="nic-intel-igb" command="armory get @nic_drv/intel_nic_drv@1.0.1" detailHref="http://10.7.1.31/acohub/armory/package/nic_drv/intel_nic_drv/1.0.1?tab=file" />
+
+## 安装与加载
+
+igb 系列支持两种使用方式，根据 BSP 类型选择：
+
+### 方式一：静态库
+
+将驱动编译为静态库 `libintel.a`，随 BSP 一起编译链接。
+
+在 BSP Makefile 中添加链接依赖：
+
+```makefile
+LOCAL_DEPEND_LIB := \
+    ... \
+    -lintel \
+    -Wl,--whole-archive \
+    -llinuxcompat \
+    -Wl,--no-whole-archive \
+    ...
+```
+
+在 BSP 启动函数中调用一次入口函数：
+
+```c
+VOID bspBoardNetifAttch(VOID)
+{
+    extern int netcard_intel_attach(void);
+    netcard_intel_attach();
+}
+```
+
+### 方式二：内核模块（.ko）
+
+将驱动编译为独立内核模块 `igb.ko`，运行时动态加载：
+
+```bash
+# 加载驱动模块
+insmod igb.ko
+
+# 卸载
+rmmod igb
+```
+
+加载后驱动自动枚举 PCIe 总线上的 i210/i211/i350 设备，按顺序创建 `eth0`、`eth1`...
+
+## 支持型号
+
+<BoardTabs boards={boards} />
+
+## 支持设备列表
+
+igb 驱动支持以下 Intel 以太网控制器：
+
+| 型号 | 速率 | 接口 | 特性 |
+|------|------|------|------|
+| I210-T1 | 1 GbE | RJ45 | PTP、WoL、MSI-X |
+| I210-AT | 1 GbE | RJ45 | 同上，附带 Flash |
+| I211-AT | 1 GbE | RJ45 | 精简版，4 队列 |
+| I350-T2 | 1 GbE ×2 | RJ45 | SR-IOV、EEE |
+| I350-T4 | 1 GbE ×4 | RJ45 | SR-IOV、EEE |
+| I350-F2 | 1 GbE ×2 | SFP | 光纤版 |
+
+## 已知问题
+
+<IssueList>
+  <Issue status="open">i211 在部分 PCIe 主控下上电枚举偶发失败，重启后恢复，根因待查</Issue>
+</IssueList>

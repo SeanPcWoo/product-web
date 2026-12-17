@@ -1,0 +1,5 @@
+{
+  "title": "IgH EtherCAT",
+  "defaultOpen": true,
+  "pages": ["index", "quick-start", "application-guide"]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "网络产品",
+  "description": "环网冗余、动态路由等独立网络产品",
+  "icon": "Boxes",
+  "root": true,
+  "pages": ["---网络产品---", "index", "---", "frr", "ring-suit"]
+}

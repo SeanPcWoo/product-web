@@ -1,0 +1,5 @@
+{
+  "title": "网讯系列",
+  "defaultOpen": false,
+  "pages": ["ngbe", "txgbe"]
+}

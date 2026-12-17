@@ -1,0 +1,7 @@
+{
+  "title": "开发工具",
+  "description": "sydev 等 SylixOS 开发命令行工具",
+  "icon": "Code",
+  "root": true,
+  "pages": ["---开发工具---", "index", "---", "sydev"]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "网络协议",
+  "description": "EtherCAT、MQTT 等协议模块与适配",
+  "icon": "Network",
+  "root": true,
+  "pages": ["---网络协议---", "index", "igh", "mqtt"]
+}

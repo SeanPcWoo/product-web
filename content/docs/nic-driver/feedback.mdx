@@ -1,0 +1,61 @@
+---
+title: 问题反馈
+description: 遇到驱动问题或有改进建议？请通过以下渠道联系我们。
+---
+
+## 反馈渠道
+
+<FeedbackChannels>
+  <FeedbackChannel
+    icon="bug"
+    title="Bug 报告"
+    desc="驱动崩溃、数据错误、初始化失败等问题"
+    href="mailto:zhaoxuchen@acoinfo.com?subject=[BUG] 网卡驱动问题反馈"
+  />
+  <FeedbackChannel
+    icon="lightbulb"
+    title="功能需求"
+    desc="新平台适配申请、新特性需求"
+    href="mailto:zhaoxuchen@acoinfo.com?subject=[FEAT] 需求申请"
+  />
+  <FeedbackChannel
+    icon="message-square"
+    title="技术咨询"
+    desc="集成问题、配置疑问、性能调优咨询"
+    href="mailto:zhaoxuchen@acoinfo.com?subject=[QA] 技术咨询"
+  />
+</FeedbackChannels>
+
+## 提交 Bug 报告时请包含
+
+提供以下信息可以帮助我们更快定位问题：
+
+1. **平台信息**：SoC 型号、操作系统版本、驱动包版本（`armory list`）
+2. **复现步骤**：最小化的复现代码或操作序列
+3. **现象描述**：错误现象、错误码、日志输出
+4. **硬件配置**：PHY 型号、时钟配置、`nic_cfg_t` 内容
+5. **系统日志**（如可获取）：
+
+```c
+ifconfig
+netstat
+netstat -s
+top
+free
+/* 请将输出结果附在邮件中 */
+```
+
+## 新平台适配申请
+
+如需适配新的 SoC 平台，请提供：
+
+| 信息项 | 说明 |
+|--------|------|
+| 芯片型号 | 例：某某科技 XYZ-1000 |
+| 网卡控制器 IP | 例：DesignWare GMAC v4.10 |
+| PHY 型号 | 例：RTL8211F |
+| 目标 OS | SylixOS / 其他 |
+| 预计用量 | 原型 / 小批量 / 量产 |
+| 期望交付时间 | — |
+
+请将以上信息发送至：**zhaoxuchen@acoinfo.com**

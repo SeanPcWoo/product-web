@@ -1,0 +1,26 @@
+{
+  "title": "网卡驱动库",
+  "description": "SylixOS 统一网卡驱动库，通过 Armory 按需安装",
+  "icon": "Cpu",
+  "root": true,
+  "pages": [
+    "---网卡驱动库---",
+    "index",
+    "getting-started",
+    "changelog",
+    "---",
+    "dw",
+    "mucse",
+    "---飞腾系列---",
+    "phytium",
+    "---",
+    "wangxun",
+    "intel",
+    "---裕太微系列---",
+    "yt6801",
+    "---开发文档---",
+    "optimization",
+    "feedback",
+    "issue-tracker"
+  ]
+}

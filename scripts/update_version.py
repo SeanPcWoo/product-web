@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-update_version.py — 供 Jenkins Pipeline 调用，更新 docs/public/versions.json 中的产品版本。
+update_version.py — 供 Jenkins Pipeline 调用，更新 docs/public/versions.json 中的产品版本
+（Next.js 站点在构建时读取该文件，路径保持不变以兼容现有流水线）。
 
 用法:
     python3 scripts/update_version.py --product nic-driver/dw --version v3.0.20 [--status stable]

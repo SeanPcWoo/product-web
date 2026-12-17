@@ -11,7 +11,7 @@
     └── 调用 update_version.py 更新 versions.json
             │
             └── git commit + push → 触发 product-web CI
-                        ├── vitepress build
+                        ├── next build
                         └── 部署到服务器（版本 badge 自动更新）
 ```
 
@@ -139,19 +139,22 @@ stage('Update Product Web') {
 
 ## 网站侧组件说明
 
-`VersionBadge` 已全局注册，在任意产品页面直接使用：
+站点改为 Next.js 后，版本号在**构建时**读取 `docs/public/versions.json`（`lib/data/versions.ts`），
+Jenkins 推送后 GitHub Actions 会自动重新构建，版本号随之更新。文件路径与命令均未改变，现有 Jenkinsfile 无需修改。
 
-```html
+在 MDX 文档页中使用：
+
+```mdx
 <VersionBadge product="nic-driver/dw" />
 ```
 
-组件在页面加载时 fetch `/versions.json`，自动渲染对应的版本号和状态颜色。
-加载前显示占位符 `···`，fetch 失败时静默降级（不显示内容）。
+产品中心 `/products` 页面也会按 `lib/data/products.ts` 中配置的 `versionKey` 显示对应版本。
+构建产物根目录仍提供 `/versions.json`，兼容旧的读取方式。
 
 ---
 
 ## 新增产品时
 
 1. 在 `docs/public/versions.json` 中添加对应 key
-2. 在产品页面中使用 `<VersionBadge product="your/key" />`
+2. 在文档页面（`content/docs/**.mdx`）中使用 `<VersionBadge product="your/key" />`，如需在产品中心显示，在 `lib/data/products.ts` 对应组件上设置 `versionKey`
 3. 在 Jenkins Pipeline 中按上述模板添加 stage

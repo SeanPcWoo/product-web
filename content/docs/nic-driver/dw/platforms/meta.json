@@ -1,0 +1,5 @@
+{
+  "title": "平台支持",
+  "defaultOpen": false,
+  "pages": ["rk3568", "rk3588", "d9", "ls2k1000"]
+}

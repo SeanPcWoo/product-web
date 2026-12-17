@@ -1,0 +1,5 @@
+{
+  "title": "sydev（开发命令行）",
+  "defaultOpen": true,
+  "pages": ["index", "getting-started", "command-reference", "configuration", "upload-guide", "ci-cd"]
+}

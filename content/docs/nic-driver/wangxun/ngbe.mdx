@@ -1,0 +1,176 @@
+---
+title: ngbe（WX1860 千兆）
+description: 网讯科技（Wangxun）· PCIe 千兆
+---
+
+export const boards = [
+  {
+    name: 'WX1860AL-W',
+    vendor: '网讯科技（Wangxun）',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '1 GbE',          code: false },
+      { label: '总线',    value: 'PCIe',            code: false },
+      { label: 'PCI ID',  value: '0x8088:0x0100',   code: true  },
+      { label: '接口',    value: 'RJ45（含 Wi-Fi）', code: false },
+    ],
+    notes: [
+      'AL-W 为含无线模组版本，有线口走 PCIe 枚举',
+      '支持 1G / 100M / 10M 自适应',
+      '支持 MSI-X 中断',
+    ],
+  },
+  {
+    name: 'WX1860A2',
+    vendor: '网讯科技（Wangxun）',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '1 GbE ×2',       code: false },
+      { label: '总线',    value: 'PCIe',            code: false },
+      { label: 'PCI ID',  value: '0x8088:0x0101',   code: true  },
+      { label: '接口',    value: 'RJ45 ×2',         code: false },
+    ],
+    notes: [
+      '双口千兆，每口独立 PCIe Function',
+      '支持 1G / 100M / 10M 自适应',
+    ],
+    snippetTitle: '驱动入口',
+    snippet:
+`ngbe_init_module();`,
+  },
+  {
+    name: 'WX1860A4',
+    vendor: '网讯科技（Wangxun）',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '1 GbE ×4',       code: false },
+      { label: '总线',    value: 'PCIe',            code: false },
+      { label: 'PCI ID',  value: '0x8088:0x0103',   code: true  },
+      { label: '接口',    value: 'RJ45 ×4',         code: false },
+    ],
+    notes: [
+      '四口千兆，枚举为 4 个独立网口',
+      '适合多口接入场景',
+    ],
+    snippetTitle: '驱动入口',
+    snippet:
+`ngbe_init_module();`,
+  },
+  {
+    name: 'WX1860AL4',
+    vendor: '网讯科技（Wangxun）',
+    status: 'stable',
+    diffs: [
+      { label: '速率',    value: '1 GbE ×4',       code: false },
+      { label: '总线',    value: 'PCIe',            code: false },
+      { label: 'PCI ID',  value: '0x8088:0x0107',   code: true  },
+      { label: '接口',    value: 'SFP ×4',          code: false },
+    ],
+    notes: [
+      '四口光纤千兆，SFP 接口',
+      '适合机房光纤接入场景',
+    ],
+    snippetTitle: '驱动入口',
+    snippet:
+`ngbe_init_module();`,
+  },
+]
+
+<PlatformHero
+  product="nic-driver/ngbe"
+  armory="http://10.7.1.31/acohub/armory/package/nic_drv/ngbe_nic_drv/1.2.6"
+  stats={[
+    { value: "1 GbE", label: "网口速率" },
+    { value: "PCIe", label: "总线接口" },
+    { value: "国产", label: "自主可控" },
+    { value: "多口", label: "最多四口" },
+  ]}
+/>
+
+<ArmoryFetch pkg="libngbe" command="armory get @nic_drv/ngbe_nic_drv@1.2.6" detailHref="http://10.7.1.31/acohub/armory/package/nic_drv/ngbe_nic_drv/1.2.6" />
+
+## 安装与加载
+
+ngbe 驱动支持两种使用方式，根据 BSP 类型选择：
+
+### 方式一：静态库
+
+将驱动编译为静态库 `libngbe.a`，随 BSP 一起编译链接。
+
+在 BSP Makefile 中添加链接依赖：
+
+```makefile
+LOCAL_DEPEND_LIB := \
+    ... \
+    -lngbe \
+    -Wl,--whole-archive \
+    -llinuxcompat \
+    -Wl,--no-whole-archive \
+    ...
+```
+
+在 BSP 启动函数中调用入口函数：
+
+```c
+VOID bspBoardNetifAttch(VOID)
+{
+    extern int ngbe_init_module(void);
+    ngbe_init_module();
+}
+```
+
+### 方式二：内核模块（.ko）
+
+将驱动编译为独立内核模块 `ngbe.ko`，运行时动态加载：
+
+```bash
+# 加载驱动模块
+insmod ngbe.ko
+
+# 卸载
+rmmod ngbe
+```
+
+加载后驱动自动枚举 PCIe 总线上的 WX1860 系列设备，按顺序创建 `eth0`、`eth1`...
+
+## 支持型号
+
+<BoardTabs boards={boards} />
+
+## 支持设备列表
+
+ngbe 驱动支持以下网讯千兆以太网控制器：
+
+| 型号 | PCI Device ID | 接口 | 备注 |
+|------|---------------|------|------|
+| WX1860AL-W | 0x0100 | RJ45 | 含无线模组 |
+| WX1860A2   | 0x0101 | RJ45 ×2 | 双口 |
+| WX1860A2S  | 0x0102 | RJ45 ×2 | 双口（S 型） |
+| WX1860A4   | 0x0103 | RJ45 ×4 | 四口 |
+| WX1860A4S  | 0x0104 | RJ45 ×4 | 四口（S 型） |
+| WX1860AL2  | 0x0105 | SFP ×2 | 双口光纤 |
+| WX1860AL2S | 0x0106 | SFP ×2 | 双口光纤（S 型） |
+| WX1860AL4  | 0x0107 | SFP ×4 | 四口光纤 |
+| WX1860AL4S | 0x0108 | SFP ×4 | 四口光纤（S 型） |
+| WX1860NCSI | 0x0109 | RJ45 | 含 NCSI |
+| WX1860A1   | 0x010a | RJ45 | 单口 |
+| WX1860A1L  | 0x010b | SFP | 单口光纤 |
+
+Vendor ID 均为 `0x8088`。
+
+## 最新更新
+
+<ChangelogEntry version="1.2.6" date="2025-11-21" type="patch">
+
+- 修复 pbuf 链在 ifup/ifdown 时无法释放的问题
+
+</ChangelogEntry>
+
+<ChangelogEntry version="HEAD" date="2026-03-06" type="minor">
+
+- 新增单播 / 组播地址过滤功能
+- 新增 Shell 命令，支持读写 PHY 寄存器
+- 修复 pbuf 链接收时无法释放的问题
+- 修复不支持软件 VLAN 的问题
+
+</ChangelogEntry>

@@ -1,0 +1,5 @@
+{
+  "title": "FRRouting（动态路由）",
+  "defaultOpen": true,
+  "pages": ["index", "quick-start", "architecture", "configuration"]
+}

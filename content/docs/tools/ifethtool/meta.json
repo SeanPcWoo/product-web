@@ -1,0 +1,5 @@
+{
+  "title": "ifethtool（网卡配置）",
+  "defaultOpen": false,
+  "pages": ["index", "command-reference", "application-guide", "driver-integration"]
+}

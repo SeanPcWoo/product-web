@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/black.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@custom-variant dark (&:is(.dark *));
+
+
+/* ───────── 翼辉网络部 主题（覆盖 fumadocs black 主题） ───────── */
+@theme {
+  --font-sans: var(--font-inter), 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-fd-background: hsl(220, 30%, 99%);
+  --color-fd-card: hsl(220, 40%, 100%);
+  --color-fd-muted: hsl(220, 30%, 96%);
+  --color-fd-border: hsla(220, 30%, 50%, 0.16);
+  --color-fd-primary: hsl(221, 83%, 53%);
+  --color-fd-primary-foreground: hsl(0, 0%, 100%);
+  --color-fd-ring: hsl(221, 83%, 53%);
+  --color-fd-accent: hsl(220, 40%, 95%);
+
+  /* 品牌色 */
+  --color-brand: #3b82f6;
+  --color-brand-2: #22d3ee;
+  --color-brand-3: #8b5cf6;
+}
+
+.dark {
+  --color-fd-background: hsl(224, 45%, 3.5%);
+  --color-fd-foreground: hsl(220, 30%, 96%);
+  --color-fd-muted: hsl(224, 35%, 7%);
+  --color-fd-muted-foreground: hsl(220, 15%, 62%);
+  --color-fd-popover: hsl(224, 40%, 6%);
+  --color-fd-card: hsl(224, 38%, 6%);
+  --color-fd-card-foreground: hsl(220, 30%, 96%);
+  --color-fd-border: hsla(220, 45%, 70%, 0.12);
+  --color-fd-primary: hsl(210, 100%, 66%);
+  --color-fd-primary-foreground: hsl(224, 45%, 6%);
+  --color-fd-secondary: hsl(224, 32%, 11%);
+  --color-fd-accent: hsl(224, 32%, 12%);
+  --color-fd-accent-foreground: hsl(220, 30%, 98%);
+  --color-fd-ring: hsl(210, 100%, 66%);
+}
+
+/* shadcn 组件所需的基础 token，映射到 fumadocs 变量 */
+@theme inline {
+  --color-background: var(--color-fd-background);
+  --color-foreground: var(--color-fd-foreground);
+  --color-primary: var(--color-fd-primary);
+  --color-primary-foreground: var(--color-fd-primary-foreground);
+  --color-secondary: var(--color-fd-secondary);
+  --color-secondary-foreground: var(--color-fd-secondary-foreground);
+  --color-muted: var(--color-fd-muted);
+  --color-muted-foreground: var(--color-fd-muted-foreground);
+  --color-accent: var(--color-fd-accent);
+  --color-accent-foreground: var(--color-fd-accent-foreground);
+  --color-border: var(--color-fd-border);
+  --color-input: var(--color-fd-border);
+  --color-ring: var(--color-fd-ring);
+  --color-card: var(--color-fd-card);
+  --color-card-foreground: var(--color-fd-card-foreground);
+  --color-destructive: hsl(0, 84%, 60%);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+@theme inline {
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  --animate-shiny-text: shiny-text 8s infinite;
+  --animate-orbit: orbit calc(var(--duration)*1s) linear infinite;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes shimmer-slide {
+  to {
+    transform: translate(calc(100cqw - 100%), 0);
+    }
+  }
+  @keyframes spin-around {
+  0% {
+    transform: translateZ(0) rotate(0);
+    }
+  15%, 35% {
+    transform: translateZ(0) rotate(90deg);
+    }
+  65%, 85% {
+    transform: translateZ(0) rotate(270deg);
+    }
+  100% {
+    transform: translateZ(0) rotate(360deg);
+    }
+  }
+  @keyframes shiny-text {
+  0%, 90%, 100% {
+    background-position: calc(-100% - var(--shiny-width)) 0;
+    }
+  30%, 60% {
+    background-position: calc(100% + var(--shiny-width)) 0;
+    }
+  }
+  @keyframes orbit {
+  0% {
+    transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
+    }
+  100% {
+    transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg));
+    }
+  }
+}
+/* ───────── 自定义动画 ───────── */
+@theme inline {
+  --animate-gradient-x: gradient-x 6s ease infinite;
+  @keyframes gradient-x {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+}
