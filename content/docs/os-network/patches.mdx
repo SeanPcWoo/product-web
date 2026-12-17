@@ -1,0 +1,36 @@
+---
+title: 补丁使用说明
+description: 如何获取、合入网络相关的 SylixOS 内核补丁并重新编译。
+---
+
+部分内核网络修改尚未进入 SylixOS 主线，以补丁包形式随产品交付。使用前请先确认内核版本与补丁匹配。
+
+## 补丁清单
+
+| 补丁 | 适用内核 | 提供方式 | 依赖产品 |
+|------|----------|----------|----------|
+| 环网冗余内核补丁 | 3.6.5 LTS / ECS | 随 ring-suit 套件交付 | [ring-suit](/docs/network-products/ring-suit) |
+| 路由优化补丁 | 3.6.5 LTS | FRRouting SDK `patch/` 目录 | [FRRouting](/docs/network-products/frr) |
+| 时间戳定制内核 | 3.6.5 LTS | 以定制内核形式提供 | [DW GMAC timestamp 版](/docs/nic-driver/dw/changelog)、[linuxptp](/docs/tools/linuxptp) |
+
+## 合入补丁
+
+1. 确认目标 SylixOS 内核版本与补丁适用版本一致。
+2. 将补丁文件放到 `libsylixos` 目录下，执行：
+
+```bash
+cd libsylixos
+patch -p1 --dry-run < xxxx.patch   # 先检查能否干净合入
+patch -p1 < xxxx.patch
+```
+
+3. 重新编译 `libsylixos`，并重新编译、部署对应的 BSP / 系统镜像。
+
+<Callout type="warn" title="注意">
+多个补丁同时使用时，请按产品文档给出的顺序合入；如出现冲突，请通过问题反馈联系网络部，不要手工修改冲突内容。
+</Callout>
+
+## 验证
+
+- 启动后确认依赖该补丁的产品可以正常加载，例如 ring-suit 能创建 bridge 与环实例。
+- 如需确认补丁是否已合入，可在 [修改记录](/docs/os-network/changes) 中按补丁名称搜索，核对适用版本。

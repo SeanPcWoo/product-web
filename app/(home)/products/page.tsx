@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, BookOpen, Boxes, CheckCircle2, Code2, Cpu, Network, Terminal, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, Boxes, CheckCircle2, Code2, Cpu, Layers, Network, Terminal, type LucideIcon } from 'lucide-react';
 import { MagicCard } from '@/components/ui/magic-card';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { DotPattern } from '@/components/ui/dot-pattern';
@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: '产品中心' };
 
 const icons: Record<ProductLine['id'], LucideIcon> = {
   'nic-driver': Cpu,
+  'os-network': Layers,
   'network-products': Boxes,
   protocols: Network,
   tools: Terminal,
@@ -112,7 +113,7 @@ export default function ProductsPage() {
                           <div className="flex h-full flex-col p-5">
                             <div className="flex items-start justify-between gap-3">
                               <div className="font-mono text-base font-bold">{c.name}</div>
-                              <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', st.cls)}>{st.label}</span>
+                              {v && <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', st.cls)}>{st.label}</span>}
                             </div>
                             <p className="mt-2 flex-1 text-sm text-fd-muted-foreground">{c.desc}</p>
                             <div className="mt-4 flex flex-wrap items-center gap-1.5">
@@ -129,7 +130,7 @@ export default function ProductsPage() {
                                     <span className="text-fd-foreground">{v.version}</span> · {v.updated}
                                   </>
                                 ) : (
-                                  '—'
+                                  c.meta ?? '—'
                                 )}
                               </span>
                               <span className="inline-flex items-center gap-1 font-semibold text-brand opacity-70 transition group-hover:opacity-100">

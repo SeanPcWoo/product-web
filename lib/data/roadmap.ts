@@ -109,6 +109,17 @@ export const roadmapItems: RoadmapItem[] = [
 
   // ── 规划中 ──
   {
+    id: 'os-ring-patch-mainline',
+    title: '环网内核补丁合入 SylixOS 主线',
+    line: 'os-network',
+    status: 'planned',
+    summary: '将 ring-suit 依赖的 bridge 端口控制与报文 hook 修改提交主线合入，免去单独打补丁。',
+    value: '使用 ring-suit 不再需要单独合入内核补丁、重新编译内核。',
+    start: '2027-01',
+    end: '2027-04',
+    href: '/docs/os-network/patches',
+  },
+  {
     id: 'frr-northbound',
     title: 'FRRouting 北向管理接口',
     line: 'network-products',

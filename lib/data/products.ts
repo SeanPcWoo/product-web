@@ -14,10 +14,12 @@ export interface Component {
   versionKey?: VersionKey;
   href: string;
   tags?: string[];
+  /** 无版本号的组件（如内核补丁）显示的说明，如「内核补丁 · 3.6.5 LTS」 */
+  meta?: string;
 }
 
 export interface ProductLine {
-  id: 'nic-driver' | 'network-products' | 'protocols' | 'tools' | 'dev-tools';
+  id: 'nic-driver' | 'os-network' | 'network-products' | 'protocols' | 'tools' | 'dev-tools';
   title: string;
   en: string;
   tagline: string;
@@ -46,6 +48,21 @@ export const productLines: ProductLine[] = [
       { name: 'rnp / rnp500', desc: '沐创 N400 / N500 千兆网卡', versionKey: 'nic-driver/rnp', href: '/docs/nic-driver/mucse/rnp', tags: ['国产'] },
       { name: 'yt6801', desc: '裕太微 YT6801 PCIe 网卡', versionKey: 'nic-driver/yt6801', href: '/docs/nic-driver/yt6801', tags: ['国产'] },
       { name: 'phytnic', desc: '飞腾 FTD3000 平台网卡', versionKey: 'nic-driver/phytium', href: '/docs/nic-driver/phytium', tags: ['国产', 'Beta'] },
+    ],
+  },
+  {
+    id: 'os-network',
+    title: '操作系统网络',
+    en: 'OS Networking',
+    tagline: '深入内核，补齐网络基础能力',
+    desc: '记录我们对 SylixOS 内核网络子系统的修改：协议栈优化、桥接与报文 hook、硬件时间戳、驱动兼容层等，以及每项修改适用的内核版本与合入状态。',
+    href: '/docs/os-network',
+    highlights: ['内核网络修改统一记录', '按模块 / 内核版本追溯', '标明已合入主线或补丁提供', '列出依赖该修改的产品'],
+    components: [
+      { name: 'netcompat', desc: '网卡驱动兼容子系统与 PHY 驱动集合', href: '/docs/os-network/changes', tags: ['驱动兼容', 'PHY'], meta: '已合入主线' },
+      { name: '环网内核补丁', desc: 'bridge 端口控制与二层报文 hook，ring-suit 依赖', href: '/docs/os-network/patches', tags: ['bridge', 'ring-suit'], meta: '内核补丁 · 3.6.5 LTS / ECS' },
+      { name: '路由优化补丁', desc: '内核路由表与路由变更通知优化，FRRouting 依赖', href: '/docs/os-network/patches', tags: ['路由', 'FRRouting'], meta: '主线合入评审中' },
+      { name: '时间戳内核', desc: '硬件收发时间戳与 PTP 时钟接口', href: '/docs/os-network/patches', tags: ['PTP', 'timestamp'], meta: '定制内核' },
     ],
   },
   {

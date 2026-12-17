@@ -15,6 +15,8 @@ export interface ProductPageHeroProps {
   version?: string;
   updated?: string;
   startLink?: string;
+  /** 主按钮文字，默认「快速开始」 */
+  startLabel?: string;
   changelogLink?: string;
   stats?: Stat[];
   features?: string[];
@@ -37,6 +39,7 @@ export function ProductPageHero({
   version,
   updated,
   startLink,
+  startLabel = '快速开始',
   changelogLink,
   stats = [],
   features = [],
@@ -83,7 +86,7 @@ export function ProductPageHero({
                   href={startLink}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-br from-brand to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-px hover:shadow-brand/50"
                 >
-                  快速开始 <ArrowRight className="size-4" />
+                  {startLabel} <ArrowRight className="size-4" />
                 </Link>
               )}
               {changelogLink && (

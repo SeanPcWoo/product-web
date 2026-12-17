@@ -4,6 +4,7 @@ import { ChangelogEntry } from './changelog-entry';
 import { CodeDetails, PlainCode } from './code';
 import { FeedbackChannel, FeedbackChannels } from './feedback';
 import { Issue, IssueList } from './issues';
+import { OsChangeLog, OsModuleGrid } from './os-changes';
 import { PlatformCard, PlatformGrid } from './platform-card';
 import { PlatformHero } from './platform-hero';
 import { ProductCard, ProductGrid } from './product-card';
@@ -22,6 +23,8 @@ export const docsComponents = {
   FeedbackChannels,
   Issue,
   IssueList,
+  OsChangeLog,
+  OsModuleGrid,
   PlainCode,
   PlatformCard,
   PlatformGrid,

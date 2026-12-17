@@ -45,9 +45,11 @@ function walk(dir) {
   });
 }
 
-// 1. 文档页：路径与旧站 docs/products/** 一一对应
+// 1. 文档页：路径与旧站 docs/products/** 一一对应（仅旧站已有的分区）
+const LEGACY_SECTIONS = ['nic-driver', 'network-products', 'protocols', 'tools', 'dev-tools'];
 for (const file of walk(contentDir)) {
   const rel = path.relative(contentDir, file).split(path.sep).join('/').replace(/\.mdx$/, '');
+  if (!LEGACY_SECTIONS.includes(rel.split('/')[0])) continue;
   const isIndex = rel === 'index' || rel.endsWith('/index');
   const slug = isIndex ? rel.replace(/\/?index$/, '') : rel;
   const to = `/docs/${slug}/`;

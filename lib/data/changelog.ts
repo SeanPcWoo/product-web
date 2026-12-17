@@ -4,7 +4,7 @@
  */
 
 export type ReleaseType = 'major' | 'minor' | 'patch';
-export type LineId = 'nic-driver' | 'network-products' | 'protocols' | 'tools' | 'dev-tools';
+export type LineId = 'nic-driver' | 'os-network' | 'network-products' | 'protocols' | 'tools' | 'dev-tools';
 
 export interface Release {
   line: LineId;

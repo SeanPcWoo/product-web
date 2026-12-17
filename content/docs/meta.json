@@ -1,4 +1,12 @@
 {
   "title": "产品中心",
-  "pages": ["nic-driver", "network-products", "protocols", "tools", "dev-tools", "..."]
+  "pages": [
+    "nic-driver",
+    "os-network",
+    "network-products",
+    "protocols",
+    "tools",
+    "dev-tools",
+    "..."
+  ]
 }

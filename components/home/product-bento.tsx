@@ -1,16 +1,19 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArrowUpRight, Boxes, Code2, Cpu, Network, Terminal as TerminalIcon, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, Boxes, Code2, Cpu, Layers, Network, Terminal as TerminalIcon, type LucideIcon } from 'lucide-react';
 import { MagicCard } from '@/components/ui/magic-card';
 import { BorderBeam } from '@/components/ui/border-beam';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { productLines, type ProductLine } from '@/lib/data/products';
 import { cn } from '@/lib/utils';
 import { SectionHeading } from './section-heading';
-import { ChipWall, ProtocolStack, RingFailover, SydevPipeline, ToolsTerminal } from './bento-visuals';
+import { ChipWall, OsKernelStack, ProtocolStack, RingFailover, SydevPipeline, ToolsTerminal } from './bento-visuals';
+
+const zhNum = ['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
 
 const icons: Record<ProductLine['id'], LucideIcon> = {
   'nic-driver': Cpu,
+  'os-network': Layers,
   'network-products': Boxes,
   protocols: Network,
   tools: TerminalIcon,
@@ -82,10 +85,10 @@ export function ProductBento() {
         eyebrow="Product Matrix"
         title={
           <>
-            五条产品线，<span className="bg-gradient-to-r from-brand to-brand-2 bg-clip-text text-transparent">覆盖网络全栈</span>
+            {zhNum[productLines.length] ?? productLines.length}条产品线，<span className="bg-gradient-to-r from-brand to-brand-2 bg-clip-text text-transparent">覆盖网络全栈</span>
           </>
         }
-        desc="从网卡芯片驱动到工业协议、网络工具与独立网络产品，构建 SylixOS 上完整、可复用的网络能力。"
+        desc="从网卡芯片驱动、内核网络到工业协议、网络工具与独立网络产品，构建 SylixOS 上完整、可复用的网络能力。"
       />
       <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         <BlurFade inView className="lg:col-span-2">
@@ -105,8 +108,11 @@ export function ProductBento() {
         <BlurFade inView delay={0.16}>
           <Tile line={by.protocols} visual={<ProtocolStack />} className="h-full" />
         </BlurFade>
-        <BlurFade inView delay={0.2} className="lg:col-span-3">
-          <Tile line={by['dev-tools']} visual={<SydevPipeline />} layout="row" className="h-full" />
+        <BlurFade inView delay={0.2} className="lg:col-span-2">
+          <Tile line={by['os-network']} visual={<OsKernelStack />} layout="row" beam className="h-full" />
+        </BlurFade>
+        <BlurFade inView delay={0.24}>
+          <Tile line={by['dev-tools']} visual={<SydevPipeline compact />} className="h-full" />
         </BlurFade>
       </div>
     </section>

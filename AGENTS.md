@@ -26,3 +26,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## 内容维护（网络部）
+
+修改网站内容时，优先改数据文件，页面会自动更新：
+
+| 内容 | 文件 | 说明 |
+|------|------|------|
+| 产品线与组件 | `lib/data/products.ts` | 首页 Bento、`/products`、页脚 |
+| 芯片适配 | `lib/data/chips.ts` | 首页统计数字与芯片矩阵 |
+| 发布记录 | `lib/data/changelog.ts` | 首页「最新发布」与 `/changelog`，按日期倒序在顶部追加 |
+| 研发路线图 | `lib/data/roadmap.ts` | `/roadmap` 与首页「研发进行时」，改完更新 `roadmapMeta.updated` |
+| 内核网络修改 | `lib/data/os-changes.ts` | `/docs/os-network` 与首页「操作系统网络」磁贴 |
+| 组件版本号 | `docs/public/versions.json` | 由 Jenkins（`scripts/update_version.py`）自动更新，路径不可改 |
+| 文档 | `content/docs/<产品线>/*.mdx` | 侧边栏由同目录 `meta.json` 定义 |
+
+改完后运行 `npm run check:docs`、`npx eslint app components lib`、`npm run build` 确认无误，推送 `main` 即自动部署到 https://net.wupengcheng.cn 。

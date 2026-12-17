@@ -1,0 +1,12 @@
+{
+  "title": "操作系统网络",
+  "description": "SylixOS 内核网络子系统修改记录与补丁说明",
+  "icon": "Layers",
+  "root": true,
+  "pages": [
+    "---操作系统网络---",
+    "index",
+    "changes",
+    "patches"
+  ]
+}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { chips } from '@/lib/data/chips';
+import { osChanges, osModules, type OsModule } from '@/lib/data/os-changes';
 import { cn } from '@/lib/utils';
 import { AnimatedSpan, Terminal, TypingAnimation } from '@/components/ui/terminal';
 
@@ -219,15 +220,15 @@ const steps = [
   { cmd: 'sydev upload my-app', label: '部署上传' },
 ];
 
-export function SydevPipeline() {
+export function SydevPipeline({ compact = false }: { compact?: boolean }) {
   const [active, setActive] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setActive((a) => (a + 1) % (steps.length + 1)), 1100);
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="flex h-full items-center px-6">
-      <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-5">
+    <div className={cn('flex h-full items-center px-6', compact && 'pb-6')}>
+      <div className={cn('grid w-full grid-cols-1 gap-2', !compact && 'sm:grid-cols-5')}>
         {steps.map((s, i) => {
           const done = i < active;
           const now = i === active;
@@ -235,7 +236,8 @@ export function SydevPipeline() {
             <div
               key={s.cmd}
               className={cn(
-                'relative rounded-lg border p-3 transition-all duration-500',
+                'relative rounded-lg border transition-all duration-500',
+                compact ? 'flex items-center justify-between gap-3 px-3 py-2' : 'p-3',
                 done && 'border-emerald-500/40 bg-emerald-500/5',
                 now && 'border-brand-2/60 bg-brand-2/10 shadow-[0_0_24px_-6px] shadow-brand-2/60',
                 !done && !now && 'border-fd-border bg-fd-card/50',
@@ -252,10 +254,70 @@ export function SydevPipeline() {
                 </span>
                 {s.label}
               </div>
-              <div className="mt-1.5 font-mono text-[11px] leading-snug font-semibold break-words">{s.cmd}</div>
+              <div className={cn('font-mono text-[11px] leading-snug font-semibold break-words', !compact && 'mt-1.5')}>{s.cmd}</div>
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/* ───────────────── 操作系统网络：内核网络模块与修改记录 ───────────────── */
+const moduleOrder: OsModule[] = ['socket', 'stack', 'bridge', 'timestamp', 'netdev', 'compat'];
+
+export function OsKernelStack() {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setActive((a) => (a + 1) % moduleOrder.length), 2400);
+    return () => clearInterval(t);
+  }, []);
+  const current = moduleOrder[active];
+  const latest = osChanges.find((c) => c.module === current);
+
+  return (
+    <div className="grid h-full gap-4 p-6 pt-2 md:grid-cols-[1fr_1.1fr] md:pt-6">
+      <div className="flex flex-col justify-center gap-1.5">
+        {moduleOrder.map((m, i) => {
+          const changes = osChanges.filter((c) => c.module === m);
+          const on = i === active;
+          return (
+            <div
+              key={m}
+              className={cn(
+                'flex items-center gap-2 rounded-md border px-3 py-1.5 font-mono text-[11px] transition-all duration-500',
+                on ? 'border-brand-2/60 bg-brand-2/10 shadow-[0_0_18px_-6px] shadow-brand-2/70' : 'border-fd-border bg-fd-card/50',
+              )}
+            >
+              <span className="truncate">{osModules[m].label}</span>
+              {changes.length > 0 && (
+                <span className="ml-auto rounded bg-fd-muted px-1.5 text-[10px] text-fd-muted-foreground">{changes.length} 项修改</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="relative overflow-hidden rounded-lg border border-fd-border bg-fd-background/70 p-3.5 font-mono text-[11px] leading-relaxed">
+        <div className="text-brand-2">$ git log --oneline -- net/{current}</div>
+        <motion.div key={current} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+          {latest ? (
+            <>
+              <div className="mt-1.5">
+                <span className="text-amber-500">{(latest.commit ?? latest.id).slice(0, 8)}</span> {latest.title}
+              </div>
+              {latest.items?.slice(0, 2).map((it) => (
+                <div key={it} className="text-fd-muted-foreground">
+                  <span className="text-emerald-500">+</span> {it}
+                </div>
+              ))}
+              <div className="mt-1.5 text-fd-muted-foreground">
+                kernel: <span className="text-fd-foreground">{latest.kernel}</span>
+              </div>
+            </>
+          ) : (
+            <div className="mt-1.5 text-fd-muted-foreground">（暂无记录）</div>
+          )}
+        </motion.div>
       </div>
     </div>
   );
