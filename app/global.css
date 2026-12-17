@@ -138,3 +138,20 @@ html > body[data-scroll-locked] {
     50% { background-position: 100% 50%; }
   }
 }
+
+/* ───────── 路线图状态色（dataviz 默认分类色板前三位，已校验明暗两种背景） ───────── */
+:root {
+  --rm-progress: #257de0;
+  --rm-planned: #f47230;
+  --rm-explore: #00b894;
+}
+.dark {
+  --rm-progress: #338ced;
+  --rm-planned: #e76624;
+  --rm-explore: #00a888;
+}
+@theme inline {
+  --color-rm-progress: var(--rm-progress);
+  --color-rm-planned: var(--rm-planned);
+  --color-rm-explore: var(--rm-explore);
+}

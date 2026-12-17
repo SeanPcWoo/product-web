@@ -24,6 +24,7 @@ export function SiteFooter() {
           <div className="mb-3 text-sm font-semibold">资源</div>
           <ul className="space-y-2 text-sm text-fd-muted-foreground">
             <li><Link href="/products" className="hover:text-fd-foreground">产品中心</Link></li>
+            <li><Link href="/roadmap" className="hover:text-fd-foreground">研发路线图</Link></li>
             <li><Link href="/changelog" className="hover:text-fd-foreground">更新日志</Link></li>
             <li><Link href="/docs/nic-driver/feedback" className="hover:text-fd-foreground">问题反馈</Link></li>
             <li><Link href="/docs/nic-driver/issue-tracker" className="hover:text-fd-foreground">问题追踪</Link></li>

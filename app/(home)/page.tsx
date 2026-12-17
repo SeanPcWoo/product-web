@@ -5,6 +5,7 @@ import { ProductBento } from '@/components/home/product-bento';
 import { ChipMatrix } from '@/components/home/chip-matrix';
 import { LatestReleases } from '@/components/home/latest-releases';
 import { About } from '@/components/home/about';
+import { RoadmapTeaser } from '@/components/home/roadmap-teaser';
 
 export default function HomePage() {
   return (
@@ -15,6 +16,7 @@ export default function HomePage() {
       <ProductBento />
       <ChipMatrix />
       <LatestReleases />
+      <RoadmapTeaser />
       <About />
     </main>
   );

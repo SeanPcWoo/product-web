@@ -15,6 +15,7 @@ export function baseOptions(): BaseLayoutProps {
     links: [
       { text: '产品', url: '/products', active: 'nested-url' },
       { text: '文档', url: '/docs/nic-driver', active: 'nested-url' },
+      { text: '路线图', url: '/roadmap' },
       { text: '更新日志', url: '/changelog' },
     ],
   };
