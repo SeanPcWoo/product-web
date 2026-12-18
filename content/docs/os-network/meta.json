@@ -7,6 +7,9 @@
     "---操作系统网络---",
     "index",
     "changes",
-    "patches"
+    "patches",
+    "---修改详情---",
+    "tcp-retransmit",
+    "timestamp-sync"
   ]
 }

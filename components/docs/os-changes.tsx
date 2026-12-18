@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { GitCommitHorizontal, Search } from 'lucide-react';
+import { ArrowRight, GitBranch, GitCommitHorizontal, Search } from 'lucide-react';
 import {
   osChanges,
   osChangeStatus,
@@ -80,7 +80,7 @@ export function OsChangeLog() {
       if (module !== 'all' && c.module !== module) return false;
       if (status !== 'all' && c.status !== status) return false;
       if (!kw) return true;
-      const hay = [c.title, c.kernel, c.commit, ...(c.items ?? []), ...(c.products ?? []).map((p) => p.label)].join(' ').toLowerCase();
+      const hay = [c.title, c.kernel, c.commit, c.branch, ...(c.items ?? []), ...(c.products ?? []).map((p) => p.label)].join(' ').toLowerCase();
       return hay.includes(kw);
     });
   }, [module, status, q]);
@@ -158,8 +158,13 @@ export function OsChangeLog() {
                     ))}
                   </ul>
                 )}
-                {(c.commit || c.products) && (
+                {(c.commit || c.branch || c.products || c.href) && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-fd-border pt-2.5 text-xs">
+                    {c.branch && (
+                      <span className="inline-flex items-center gap-1 font-mono text-fd-muted-foreground" title="libsylixos 开发分支">
+                        <GitBranch className="size-3.5" /> {c.branch}
+                      </span>
+                    )}
                     {c.commit && (
                       <span className="inline-flex items-center gap-1 font-mono text-fd-muted-foreground">
                         <GitCommitHorizontal className="size-3.5" /> {c.commit}
@@ -174,6 +179,11 @@ export function OsChangeLog() {
                           </Link>
                         ))}
                       </span>
+                    )}
+                    {c.href && (
+                      <Link href={c.href} className="ml-auto inline-flex items-center gap-1 font-semibold text-fd-primary hover:underline">
+                        详细说明 <ArrowRight className="size-3.5" />
+                      </Link>
                     )}
                   </div>
                 )}

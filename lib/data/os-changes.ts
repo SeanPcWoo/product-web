@@ -10,8 +10,8 @@
 
 export type OsModule = 'stack' | 'bridge' | 'netdev' | 'timestamp' | 'compat' | 'socket';
 export type OsChangeType = 'feature' | 'optimize' | 'fix';
-/** merged：已合入 SylixOS 主线；patch：以补丁包形式提供；reviewing：主线合入评审中 */
-export type OsChangeStatus = 'merged' | 'patch' | 'reviewing';
+/** merged：已合入 SylixOS 主线；patch：以补丁包形式提供；reviewing：主线合入评审中；developing：开发分支上，尚未提交合入 */
+export type OsChangeStatus = 'merged' | 'patch' | 'reviewing' | 'developing';
 
 export interface OsChange {
   id: string;
@@ -27,6 +27,10 @@ export interface OsChange {
   status: OsChangeStatus;
   /** 提交 / 补丁编号 */
   commit?: string;
+  /** 开发分支（libsylixos 仓库） */
+  branch?: string;
+  /** 详细说明文档 */
+  href?: string;
   /** 依赖此修改的产品 */
   products?: { label: string; href: string }[];
 }
@@ -50,11 +54,49 @@ export const osChangeStatus: Record<OsChangeStatus, { label: string; desc: strin
   merged: { label: '已合入主线', desc: '使用对应版本及以上的 SylixOS 即可', pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/25' },
   patch: { label: '补丁提供', desc: '需要按说明合入补丁并重新编译内核', pill: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/25' },
   reviewing: { label: '合入评审中', desc: '已提交主线合入，评审通过后随新版本发布', pill: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 ring-sky-500/25' },
+  developing: { label: '分支开发中', desc: '代码在开发分支上，测试验证后合入主线', pill: 'bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-violet-500/25' },
 };
 
-// ⚠️ 占位数据：主题取自现有文档（ring-suit / FRRouting 内核补丁、时间戳内核、netcompat），
-//    具体日期、版本、提交号为示例，请部门确认后替换。
 export const osChanges: OsChange[] = [
+  // ── 以下两条整理自 libsylixos（ECS）仓库开发分支，2026-12 ──
+  {
+    id: 'lwip-tcp-retransmit',
+    date: '2026-12-18',
+    module: 'stack',
+    type: 'fix',
+    title: 'lwIP TCP 重传机制修复：毫秒级 RTO、SACK 快速重传与 SACK 记分板',
+    items: [
+      'RTT 改为毫秒级测量（原按 500 ms 计时，局域网 RTO 固定从 1.5 秒起步），按 RFC 6298 计算 RTO，新增 `LW_CFG_LWIP_TCP_RTO_MIN` / `LW_CFG_LWIP_TCP_RTO_MAX` 配置',
+      '修复对端持续读数据时重复 ACK 计数达不到 3、快速重传从不触发的问题（按 RFC 6675 判定 SACK 重复 ACK）',
+      '用 SACK 记分板替换原有的 SACK 分段释放逻辑，修复序号截断、区间边界错误与对端反悔时连接卡死',
+      '修正零窗口探测、超时恢复、FIN 与 Nagle 在丢包恢复期间的若干问题',
+    ],
+    kernel: 'ECS 3.9.2',
+    status: 'developing',
+    branch: 'fix/lwip-tcp-retransmit',
+    href: '/docs/os-network/tcp-retransmit',
+  },
+  {
+    id: 'sync-timestamp-345',
+    date: '2026-12-18',
+    module: 'timestamp',
+    type: 'fix',
+    title: '时间同步：clock_gettime 耗时过长与发送时间戳若干问题修复',
+    items: [
+      '时间规整由逐秒循环改为一次除法取模，修复大时间偏移下 `clock_gettime` 耗时可能超过 100 ms',
+      '网卡发送失败时上报发送时间戳丢弃事件，应用不再空等时间戳',
+      '修复 AF_PACKET 发送失败路径与 PACKET_MMAP 接收环帧指针推进时机',
+      '发送时间戳邮箱改为首次开启时间戳时按需创建',
+    ],
+    kernel: 'ECS 3.9.2',
+    status: 'developing',
+    branch: '345-sync-timestamp-reserch',
+    href: '/docs/os-network/timestamp-sync',
+    products: [{ label: 'linuxptp', href: '/docs/tools/linuxptp' }],
+  },
+
+  // ⚠️ 以下为占位数据：主题取自现有文档（ring-suit / FRRouting 内核补丁、时间戳内核、netcompat），
+  //    具体日期、版本、提交号为示例，请部门确认后替换。
   {
     id: 'netcompat-1.0.5',
     date: '2026-03-23',
@@ -143,5 +185,6 @@ export const osStats = {
   merged: osChanges.filter((c) => c.status === 'merged').length,
   patch: osChanges.filter((c) => c.status === 'patch').length,
   reviewing: osChanges.filter((c) => c.status === 'reviewing').length,
+  developing: osChanges.filter((c) => c.status === 'developing').length,
   modules: new Set(osChanges.map((c) => c.module)).size,
 };

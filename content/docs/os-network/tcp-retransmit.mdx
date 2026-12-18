@@ -1,0 +1,109 @@
+---
+title: TCP 重传机制修复
+description: lwIP TCP 的 RTT/RTO 计算、SACK 快速重传与 SACK 记分板修复，解决丢包后恢复慢、连接卡死等问题。
+---
+
+<Callout type="info" title="当前状态：分支开发中">
+- 仓库：`sylixos/ecs/libsylixos`
+- 分支：`fix/lwip-tcp-retransmit`（7 个提交，基于 master `909d0a83`）
+- 适用内核：SylixOS ECS 3.9.2（LTS）
+- 改动规模：7 个文件，+699 / −254 行
+
+测试验证通过后合入 master，合入后本页与[修改记录](/docs/os-network/changes)会同步更新状态。
+</Callout>
+
+## 一句话概括
+
+修正 SylixOS 网络协议栈（lwIP）TCP 在**丢包后的恢复行为**：重传超时（RTO）按真实往返时延计算，开启 SACK 时快速重传能够正常触发，SACK 处理不再出现错误释放数据、连接卡死等问题。
+
+## 修复前的问题
+
+| 编号 | 现象 | 原因 |
+|------|------|------|
+| RTO-1 | 局域网中一旦丢包，要等 **1.5 秒**才重传，退避后 3 秒、6 秒……与实际网络时延无关 | RTT 以 500 ms 的慢定时器 tick 为单位测量，局域网 RTT 测出来都是 0，RTO 被卡在固定值 |
+| SYL-3 | 对端持续读数据时，**快速重传从不触发**，每次丢包都只能等 RTO | 重复 ACK 判定要求通告窗口不变（RFC 5681 Clause 3），而对端每个重复 ACK 都通告了更大的窗口，计数永远到不了 3 |
+| SYL-1 | SACK 范围几乎匹配不上，或在序号回绕时匹配到无关分段 | 32 位序号被存进 16 位变量 |
+| SYL-2 | SACK 块边界处理错误 | SACK 块右边界被当成闭区间（right + 1），TSO 分支同样有误 |
+| — | 对端“反悔”（reneging）时数据丢失、连接卡死 | 被 SACK 的数据在累计确认之前就被释放，违反 RFC 2018 第 8 节 |
+
+## 主要修改
+
+### 1. RTT 与 RTO 改为毫秒级
+
+- 使用 `sys_now()` 以毫秒测量 RTT，按 RFC 6298 计算：**RTO = SRTT + max(4 × RTTVAR, RTO_MIN)**，上限为 RTO_MAX。
+- 重传定时器改为毫秒级截止时间，每个 `TCP_FAST_INTERVAL` 检查一次；TCP 定时器本身的周期不变。
+- 遵循 Karn 算法：不对重传过的分段采样 RTT；主动建连时用握手报文（首个 SYN）采样 RTT。
+- 零窗口探测（persist）期间停止重传定时器；SYN 重传不计入数据重传次数。
+- 放弃连接的时间保持原有语义：至少重传 `TCP_MAXRTX` 次且不短于原来的时长（默认 94.5 秒），乱序数据也不会被更早丢弃。
+
+### 2. 开启 SACK 时快速重传可以正常触发
+
+- 按 RFC 6675 的 DupAck 定义：携带**新 SACK 信息**的 ACK，即使通告窗口变化也计为重复 ACK。
+- 新 SACK 信息按字节跟踪（`sack_high`），GSO 大分段同样适用。
+- 原来就满足窗口判定的 ACK 照常计数，纯窗口更新仍不计数；**未开启 SACK 的连接行为不变**。
+
+### 3. 用 SACK 记分板替换 SACK 分段释放
+
+- 被 SACK 块 [left, right) 完整覆盖的分段只做标记（`TF_SEG_SACKED`），等累计 ACK 覆盖后再按正常流程释放。
+- 重复 ACK 中的 SACK 块同样处理；D-SACK 和窗口外的 SACK 块被忽略。
+- 检测到对端反悔（累计 ACK 停在已标记的分段上）时清除标记，数据不会丢失。
+- RTO 超时只重传**未被 SACK** 的分段（RFC 6675 第 5.1 节），并按序号合并回发送队列。
+
+### 4. 超时、零窗口与恢复期细节修正
+
+- 零窗口探测期间，不再因为达到最大重传次数而误删连接。
+- 超时后，仍停留在发送队列中、已被 SACK 的分段移回已发送队列保留，不重复发送。
+- 超时后清零重复 ACK 计数并退出快速恢复，避免超时后误触发快速重传或拥塞窗口被抬回 ssthresh。
+- 所有在途数据都已被 SACK 时不再重传，但继续推进退避与重传计数，保证超过最大重传次数后连接能被回收，而不是无限空转。
+- 网卡仍占用的分段克隆失败（内存不足）时不计重传、不退避，下一次超时再重试。
+- 快速重传跳过队首已被 SACK 的分段。
+- 丢失的短分段重传时不受 Nagle 延迟影响（Nagle 只作用于从 `snd_nxt` 开始的新数据）。
+- 丢包恢复期间关闭写端时，FIN 正确排在已 SACK 数据之后，不会截断数据流；新数据只有在发送队列尾部与 `snd_lbb` 连续时才追加。
+
+## 新增配置项
+
+位于 `SylixOS/config/net/net_perf_cfg.h`：
+
+| 配置项 | 默认值 | 说明 |
+|--------|--------|------|
+| `LW_CFG_LWIP_TCP_RTO_MIN` | 200（ms） | RTO 在平滑 RTT 之上的最小余量，只作用于 RTT 抖动项；设为 1000 时 RTO 不小于 RFC 6298 建议的 1 秒 |
+| `LW_CFG_LWIP_TCP_RTO_MAX` | 120000（ms） | RTO 上限，需 ≥ 60000 |
+
+重传定时器按 `LW_CFG_LWIP_TCP_TMR_PERIOD` 周期检查，实际超时时间落在 [RTO, RTO + 周期) 之内。
+
+## 对使用者的影响
+
+- **丢包恢复更快**：RTO 由实际 RTT 计算，局域网中不再固定从 1.5 秒起步；开启 SACK 时丢包可以通过快速重传恢复，不必等待超时。
+- **连接更稳定**：修复 SACK 相关的数据误释放、对端反悔后卡死，以及零窗口、全部 SACK 等边界情况下的异常。
+- **接口无变化**：应用层 Socket 接口与行为不变，无需修改应用代码；如对重传时间有特殊要求，可调整上述两个配置项。
+
+## 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `SylixOS/net/lwip/src/core/tcp_in.c` | +255 / −104 |
+| `SylixOS/net/lwip/src/core/tcp_out.c` | +199 / −56 |
+| `SylixOS/net/lwip/src/core/tcp.c` | +184 / −89 |
+| `SylixOS/include/network/lwip/priv/tcp_priv.h` | +35 |
+| `SylixOS/include/network/lwip/tcp.h` | +13 / −5 |
+| `SylixOS/net/lwip/lwip_config.h` | +8 |
+| `SylixOS/config/net/net_perf_cfg.h` | +5 |
+
+## 提交记录
+
+| 提交 | 日期 | 作者 | 说明 |
+|------|------|------|------|
+| `82f092fe` | 2026-12-13 | 吴鹏程 | 用 SACK 记分板替换 SACK 分段释放 |
+| `d36b049d` | 2026-12-13 | 吴鹏程 | 通告窗口变化时也计入 SACK 重复 ACK |
+| `3c2fd922` | 2026-12-13 | 吴鹏程 | 以毫秒测量 RTT 并运行重传定时器 |
+| `81bd403c` | 2026-12-16 | Zhao XuChen | 修正 RTO、零窗口探测与 SACK 重传处理 |
+| `a7713e7c` | 2026-12-16 | sean | 丢包恢复期间 FIN 保持在 SACK 数据之后 |
+| `0c7bf85c` | 2026-12-16 | sean | 短分段重传不受 Nagle 延迟 |
+| `735e364e` | 2026-12-18 | Zhao XuChen | 保护已 SACK 分段并修正 RTO 恢复流程 |
+
+## 参考
+
+- RFC 6298：Computing TCP's Retransmission Timer
+- RFC 6675：A Conservative Loss Recovery Algorithm Based on SACK for TCP
+- RFC 5681：TCP Congestion Control
+- RFC 2018：TCP Selective Acknowledgment Options
