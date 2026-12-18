@@ -266,21 +266,24 @@ export function SydevPipeline({ compact = false }: { compact?: boolean }) {
 /* ───────────────── 操作系统网络：内核网络模块与修改记录 ───────────────── */
 const moduleOrder: OsModule[] = ['socket', 'stack', 'bridge', 'timestamp', 'netdev', 'compat'];
 
+const changedModules = moduleOrder.filter((m) => osChanges.some((c) => c.module === m));
+
 export function OsKernelStack() {
   const [active, setActive] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setActive((a) => (a + 1) % moduleOrder.length), 2400);
+    if (changedModules.length < 2) return;
+    const t = setInterval(() => setActive((a) => (a + 1) % changedModules.length), 2800);
     return () => clearInterval(t);
   }, []);
-  const current = moduleOrder[active];
+  const current = changedModules[active] ?? moduleOrder[0];
   const latest = osChanges.find((c) => c.module === current);
 
   return (
     <div className="grid h-full gap-4 p-6 pt-2 md:grid-cols-[1fr_1.1fr] md:pt-6">
       <div className="flex flex-col justify-center gap-1.5">
-        {moduleOrder.map((m, i) => {
+        {moduleOrder.map((m) => {
           const changes = osChanges.filter((c) => c.module === m);
-          const on = i === active;
+          const on = m === current;
           return (
             <div
               key={m}
@@ -307,7 +310,7 @@ export function OsKernelStack() {
               </div>
               {latest.items?.slice(0, 2).map((it) => (
                 <div key={it} className="text-fd-muted-foreground">
-                  <span className="text-emerald-500">+</span> {it}
+                  <span className="text-emerald-500">+</span> {it.replace(/`/g, '')}
                 </div>
               ))}
               <div className="mt-1.5 text-fd-muted-foreground">

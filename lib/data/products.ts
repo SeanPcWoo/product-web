@@ -59,10 +59,10 @@ export const productLines: ProductLine[] = [
     href: '/docs/os-network',
     highlights: ['内核网络修改统一记录', '按模块 / 内核版本追溯', '标明已合入主线或补丁提供', '列出依赖该修改的产品'],
     components: [
-      { name: 'netcompat', desc: '网卡驱动兼容子系统与 PHY 驱动集合', href: '/docs/os-network/changes', tags: ['驱动兼容', 'PHY'], meta: '已合入主线' },
-      { name: '环网内核补丁', desc: 'bridge 端口控制与二层报文 hook，ring-suit 依赖', href: '/docs/os-network/patches', tags: ['bridge', 'ring-suit'], meta: '内核补丁 · 3.6.5 LTS / ECS' },
-      { name: '路由优化补丁', desc: '内核路由表与路由变更通知优化，FRRouting 依赖', href: '/docs/os-network/patches', tags: ['路由', 'FRRouting'], meta: '主线合入评审中' },
-      { name: '时间戳内核', desc: '硬件收发时间戳与 PTP 时钟接口', href: '/docs/os-network/patches', tags: ['PTP', 'timestamp'], meta: '定制内核' },
+      { name: 'TCP 重传机制修复', desc: '毫秒级 RTO、SACK 快速重传与 SACK 记分板', href: '/docs/os-network/tcp-retransmit', tags: ['lwIP', 'TCP', 'SACK'], meta: '分支开发中 · ECS 3.9.2' },
+      { name: '时间同步与时间戳修复', desc: 'clock_gettime 大偏移耗时与发送时间戳问题修复', href: '/docs/os-network/timestamp-sync', tags: ['PTP', '时间戳'], meta: '分支开发中 · ECS 3.9.2' },
+      { name: '环网内核补丁', desc: 'bridge、端口控制与报文 hook，ring-suit 依赖', href: '/docs/os-network/patches', tags: ['bridge', 'ring-suit'], meta: '内核补丁 · 3.6.5 LTS / ECS' },
+      { name: '路由优化补丁', desc: 'FRRouting SDK 附带的内核优化补丁', href: '/docs/os-network/patches', tags: ['FRRouting'], meta: '随 FRRouting SDK 提供' },
     ],
   },
   {

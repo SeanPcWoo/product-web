@@ -10,8 +10,7 @@ description: 如何获取、合入网络相关的 SylixOS 内核补丁并重新�
 | 补丁 | 适用内核 | 提供方式 | 依赖产品 |
 |------|----------|----------|----------|
 | 环网冗余内核补丁 | 3.6.5 LTS / ECS | 随 ring-suit 套件交付 | [ring-suit](/docs/network-products/ring-suit) |
-| 路由优化补丁 | 3.6.5 LTS | FRRouting SDK `patch/` 目录 | [FRRouting](/docs/network-products/frr) |
-| 时间戳定制内核 | 3.6.5 LTS | 以定制内核形式提供 | [DW GMAC timestamp 版](/docs/nic-driver/dw/changelog)、[linuxptp](/docs/tools/linuxptp) |
+| 内核优化补丁 | 与 SDK 匹配的内核版本 | FRRouting SDK `patch/` 目录 | [FRRouting](/docs/network-products/frr) |
 
 ## 合入补丁
 
@@ -33,4 +32,4 @@ patch -p1 < xxxx.patch
 ## 验证
 
 - 启动后确认依赖该补丁的产品可以正常加载，例如 ring-suit 能创建 bridge 与环实例。
-- 如需确认补丁是否已合入，可在 [修改记录](/docs/os-network/changes) 中按补丁名称搜索，核对适用版本。
+- 尚未合入主线的内核修改及其状态，可在 [修改记录](/docs/os-network/changes) 中查看。

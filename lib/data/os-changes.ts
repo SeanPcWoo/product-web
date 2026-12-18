@@ -25,7 +25,7 @@ export interface OsChange {
   /** 适用的 SylixOS 内核版本 */
   kernel: string;
   status: OsChangeStatus;
-  /** 提交 / 补丁编号 */
+  /** 提交 / 补丁编号（开发分支填写分支最新提交） */
   commit?: string;
   /** 开发分支（libsylixos 仓库） */
   branch?: string;
@@ -58,7 +58,7 @@ export const osChangeStatus: Record<OsChangeStatus, { label: string; desc: strin
 };
 
 export const osChanges: OsChange[] = [
-  // ── 以下两条整理自 libsylixos（ECS）仓库开发分支，2026-12 ──
+  // 按日期倒序；整理自 libsylixos（ECS）仓库
   {
     id: 'lwip-tcp-retransmit',
     date: '2026-12-18',
@@ -74,6 +74,7 @@ export const osChanges: OsChange[] = [
     kernel: 'ECS 3.9.2',
     status: 'developing',
     branch: 'fix/lwip-tcp-retransmit',
+    commit: '735e364e',
     href: '/docs/os-network/tcp-retransmit',
   },
   {
@@ -91,92 +92,9 @@ export const osChanges: OsChange[] = [
     kernel: 'ECS 3.9.2',
     status: 'developing',
     branch: '345-sync-timestamp-reserch',
+    commit: 'fb21ee33',
     href: '/docs/os-network/timestamp-sync',
     products: [{ label: 'linuxptp', href: '/docs/tools/linuxptp' }],
-  },
-
-  // ⚠️ 以下为占位数据：主题取自现有文档（ring-suit / FRRouting 内核补丁、时间戳内核、netcompat），
-  //    具体日期、版本、提交号为示例，请部门确认后替换。
-  {
-    id: 'netcompat-1.0.5',
-    date: '2026-03-23',
-    module: 'compat',
-    type: 'feature',
-    title: 'netcompat 子系统更新至 1.0.5',
-    items: ['新增 Mars PHY 驱动', 'DW GMAC 3.0.19 起依赖此版本'],
-    kernel: '3.6.5 LTS',
-    status: 'merged',
-    commit: 'c1692381',
-    products: [{ label: 'DW GMAC', href: '/docs/nic-driver/dw' }],
-  },
-  {
-    id: 'bridge-ring-hook',
-    date: '2026-02-10',
-    module: 'bridge',
-    type: 'feature',
-    title: '环网冗余所需的 bridge 与报文 hook 支持',
-    items: ['补齐 bridge 端口控制接口（阻塞 / 转发状态切换）', '新增二层协议报文 hook，供 RSTP / ERPS / MRP 收发控制报文', '拓扑变化时支持 FDB 快速刷新'],
-    kernel: '3.6.5 LTS / ECS',
-    status: 'patch',
-    commit: 'ring-suit-kernel.patch',
-    products: [{ label: 'ring-suit', href: '/docs/network-products/ring-suit' }],
-  },
-  {
-    id: 'frr-route-opt',
-    date: '2026-01-15',
-    module: 'stack',
-    type: 'optimize',
-    title: '动态路由场景的内核路由表优化',
-    items: ['路由表批量更新性能优化', '完善路由变更通知，供 zebra 同步内核路由'],
-    kernel: '3.6.5 LTS',
-    status: 'reviewing',
-    commit: 'frr-kernel-opt.patch',
-    products: [{ label: 'FRRouting', href: '/docs/network-products/frr' }],
-  },
-  {
-    id: 'netcompat-phy',
-    date: '2025-12-27',
-    module: 'compat',
-    type: 'feature',
-    title: 'netcompat 新增 YT8522 与 MAE PHY 驱动',
-    kernel: '3.6.5 LTS',
-    status: 'merged',
-    commit: '9ee52845',
-    products: [{ label: 'DW GMAC', href: '/docs/nic-driver/dw' }],
-  },
-  {
-    id: 'ptp-timestamp-kernel',
-    date: '2025-11-27',
-    module: 'timestamp',
-    type: 'feature',
-    title: '时间戳定制内核：硬件时间戳与 PTP 时钟接口',
-    items: ['网络设备框架增加硬件收发时间戳上报路径', '提供 PTP 硬件时钟（PHC）访问接口'],
-    kernel: '3.6.5 LTS（时间戳定制版）',
-    status: 'patch',
-    products: [
-      { label: 'DW GMAC timestamp 版', href: '/docs/nic-driver/dw/changelog' },
-      { label: 'linuxptp', href: '/docs/tools/linuxptp' },
-    ],
-  },
-  {
-    id: 'netdev-ethtool',
-    date: '2025-10-20',
-    module: 'socket',
-    type: 'feature',
-    title: 'SIOCETHTOOL 接口支持',
-    items: ['新增 ethtool ioctl 通路，驱动通过 ethtool_ops 接入'],
-    kernel: '3.6.5 LTS',
-    status: 'merged',
-    products: [{ label: 'ifethtool', href: '/docs/tools/ifethtool' }],
-  },
-  {
-    id: 'rx-pbuf-fix',
-    date: '2025-09-02',
-    module: 'netdev',
-    type: 'fix',
-    title: '修复 pbuf 链在网卡 down/up 过程中的释放问题',
-    kernel: '3.6.4',
-    status: 'merged',
   },
 ];
 
