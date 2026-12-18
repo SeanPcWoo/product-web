@@ -25,10 +25,12 @@ export interface OsChange {
   /** 适用的 SylixOS 内核版本 */
   kernel: string;
   status: OsChangeStatus;
-  /** 提交 / 补丁编号（开发分支填写分支最新提交） */
+  /** 提交 / 补丁编号（已合入的填写合并提交，开发中的填写分支最新提交） */
   commit?: string;
-  /** 开发分支（libsylixos 仓库） */
+  /** 来源分支（libsylixos 仓库） */
   branch?: string;
+  /** 合并请求编号，如 '!607' */
+  mr?: string;
   /** 详细说明文档 */
   href?: string;
   /** 依赖此修改的产品 */
@@ -51,7 +53,7 @@ export const osChangeTypes: Record<OsChangeType, string> = {
 };
 
 export const osChangeStatus: Record<OsChangeStatus, { label: string; desc: string; pill: string }> = {
-  merged: { label: '已合入主线', desc: '使用对应版本及以上的 SylixOS 即可', pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/25' },
+  merged: { label: '已合入主线', desc: '使用包含该修改的 SylixOS 版本即可（见适用内核）', pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/25' },
   patch: { label: '补丁提供', desc: '需要按说明合入补丁并重新编译内核', pill: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/25' },
   reviewing: { label: '合入评审中', desc: '已提交主线合入，评审通过后随新版本发布', pill: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 ring-sky-500/25' },
   developing: { label: '分支开发中', desc: '代码在开发分支上，测试验证后合入主线', pill: 'bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-violet-500/25' },
@@ -71,10 +73,11 @@ export const osChanges: OsChange[] = [
       '用 SACK 记分板替换原有的 SACK 分段释放逻辑，修复序号截断、区间边界错误与对端反悔时连接卡死',
       '修正零窗口探测、超时恢复、FIN 与 Nagle 在丢包恢复期间的若干问题',
     ],
-    kernel: 'ECS 3.9.2',
-    status: 'developing',
+    kernel: 'ECS 3.9.2（master，2026-12-18 起）',
+    status: 'merged',
     branch: 'fix/lwip-tcp-retransmit',
-    commit: '735e364e',
+    mr: '!607',
+    commit: '9fb033ab',
     href: '/docs/os-network/tcp-retransmit',
   },
   {
@@ -89,10 +92,11 @@ export const osChanges: OsChange[] = [
       '修复 AF_PACKET 发送失败路径与 PACKET_MMAP 接收环帧指针推进时机',
       '发送时间戳邮箱改为首次开启时间戳时按需创建',
     ],
-    kernel: 'ECS 3.9.2',
-    status: 'developing',
+    kernel: 'ECS 3.9.2（master，2026-12-18 起）',
+    status: 'merged',
     branch: '345-sync-timestamp-reserch',
-    commit: 'fb21ee33',
+    mr: '!606',
+    commit: '5837cfd2',
     href: '/docs/os-network/timestamp-sync',
     products: [{ label: 'linuxptp', href: '/docs/tools/linuxptp' }],
   },

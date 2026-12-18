@@ -3,13 +3,12 @@ title: 时间同步与时间戳修复
 description: 修复大时间偏移下 clock_gettime 耗时过长，以及发送时间戳、AF_PACKET、PACKET_MMAP 接收环等时间戳相关问题。
 ---
 
-<Callout type="info" title="当前状态：分支开发中">
+<Callout type="info" title="当前状态：已合入主线">
 - 仓库：`sylixos/ecs/libsylixos`
-- 分支：`345-sync-timestamp-reserch`（1 个提交，基于 master `73b2ce70`）
-- 适用内核：SylixOS ECS 3.9.2（LTS）
+- 合并：2026-12-18 通过合并请求 `!606` 合入 master，合并提交 `5837cfd2`
+- 来源分支：`345-sync-timestamp-reserch`（1 个提交，来自时间同步预研任务 #345，合并后已删除）
+- 适用内核：SylixOS ECS 3.9.2，**2026-12-18 之后的 master** 均已包含；此前构建的 3.9.2 不包含
 - 改动规模：7 个文件，+72 / −45 行
-
-该分支来自时间同步预研任务（#345），测试验证通过后合入 master。
 </Callout>
 
 ## 一句话概括

@@ -3,13 +3,12 @@ title: TCP 重传机制修复
 description: lwIP TCP 的 RTT/RTO 计算、SACK 快速重传与 SACK 记分板修复，解决丢包后恢复慢、连接卡死等问题。
 ---
 
-<Callout type="info" title="当前状态：分支开发中">
+<Callout type="info" title="当前状态：已合入主线">
 - 仓库：`sylixos/ecs/libsylixos`
-- 分支：`fix/lwip-tcp-retransmit`（7 个提交，基于 master `909d0a83`）
-- 适用内核：SylixOS ECS 3.9.2（LTS）
+- 合并：2026-12-18 通过合并请求 `!607` 合入 master，合并提交 `9fb033ab`
+- 来源分支：`fix/lwip-tcp-retransmit`（7 个提交，合并后已删除）
+- 适用内核：SylixOS ECS 3.9.2，**2026-12-18 之后的 master** 均已包含；此前构建的 3.9.2 不包含
 - 改动规模：7 个文件，+699 / −254 行
-
-测试验证通过后合入 master，合入后本页与[修改记录](/docs/os-network/changes)会同步更新状态。
 </Callout>
 
 ## 一句话概括
