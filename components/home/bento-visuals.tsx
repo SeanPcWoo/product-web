@@ -263,7 +263,7 @@ export function SydevPipeline({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/* ───────────────── 操作系统网络：内核网络模块与修改记录 ───────────────── */
+/* ───────────────── 操作系统网络：内核网络模块与更新记录 ───────────────── */
 const moduleOrder: OsModule[] = ['socket', 'stack', 'bridge', 'timestamp', 'netdev', 'compat'];
 
 const changedModules = moduleOrder.filter((m) => osChanges.some((c) => c.module === m));
@@ -294,7 +294,7 @@ export function OsKernelStack() {
             >
               <span className="truncate">{osModules[m].label}</span>
               {changes.length > 0 && (
-                <span className="ml-auto rounded bg-fd-muted px-1.5 text-[10px] text-fd-muted-foreground">{changes.length} 项修改</span>
+                <span className="ml-auto rounded bg-fd-muted px-1.5 text-[10px] text-fd-muted-foreground">{changes.length} 项更新</span>
               )}
             </div>
           );

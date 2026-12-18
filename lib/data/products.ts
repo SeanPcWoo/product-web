@@ -55,9 +55,9 @@ export const productLines: ProductLine[] = [
     title: '操作系统网络',
     en: 'OS Networking',
     tagline: '深入内核，补齐网络基础能力',
-    desc: '记录我们对 SylixOS 内核网络子系统的修改：协议栈优化、桥接与报文 hook、硬件时间戳、驱动兼容层等，以及每项修改适用的内核版本与合入状态。',
+    desc: '记录我们对 SylixOS 内核网络子系统的更新：协议栈优化、桥接与报文 hook、硬件时间戳、驱动兼容层等，以及每项更新适用的内核版本与合入状态。',
     href: '/docs/os-network',
-    highlights: ['内核网络修改统一记录', '按模块 / 内核版本追溯', '标明已合入主线或补丁提供', '列出依赖该修改的产品'],
+    highlights: ['内核网络更新统一记录', '按模块 / 内核版本追溯', '标明已合入主线或补丁提供', '列出依赖该更新的产品'],
     components: [
       { name: 'TCP 重传机制修复', desc: '毫秒级 RTO、SACK 快速重传与 SACK 记分板', href: '/docs/os-network/tcp-retransmit', tags: ['lwIP', 'TCP', 'SACK'], meta: '已合入主线 · ECS 3.9.2' },
       { name: '时间同步与时间戳修复', desc: 'clock_gettime 大偏移耗时与发送时间戳问题修复', href: '/docs/os-network/timestamp-sync', tags: ['PTP', '时间戳'], meta: '已合入主线 · ECS 3.9.2' },

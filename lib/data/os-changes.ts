@@ -1,7 +1,7 @@
 /**
- * 操作系统网络修改记录 —— /docs/os-network 文档与首页「操作系统网络」磁贴的数据来源。
+ * 操作系统网络更新记录 —— /docs/os-network 文档与首页「操作系统网络」磁贴的数据来源。
  *
- * 记录网络部对 SylixOS 内核网络子系统所做的每一项修改，便于其他部门：
+ * 记录网络部对 SylixOS 内核网络子系统所做的每一项更新，便于其他部门：
  *  - 查询某个内核版本包含 / 缺少哪些网络修改
  *  - 了解使用某个产品（如 ring-suit、FRRouting）需要先合入哪些补丁
  *
@@ -19,8 +19,9 @@ export interface OsChange {
   date: string;
   module: OsModule;
   type: OsChangeType;
+  /** 标题：一句话说明解决了什么问题 / 带来什么效果 */
   title: string;
-  /** 修改点说明 */
+  /** 更新点：面向使用者，写解决的问题或直观效果，不写实现细节（实现细节写在 href 详情页） */
   items?: string[];
   /** 适用的 SylixOS 内核版本 */
   kernel: string;
@@ -66,12 +67,12 @@ export const osChanges: OsChange[] = [
     date: '2026-12-18',
     module: 'stack',
     type: 'fix',
-    title: 'lwIP TCP 重传机制修复：毫秒级 RTO、SACK 快速重传与 SACK 记分板',
+    title: 'TCP 重传机制修复：丢包恢复更及时，连接更稳定',
     items: [
-      'RTT 改为毫秒级测量（原按 500 ms 计时，局域网 RTO 固定从 1.5 秒起步），按 RFC 6298 计算 RTO，新增 `LW_CFG_LWIP_TCP_RTO_MIN` / `LW_CFG_LWIP_TCP_RTO_MAX` 配置',
-      '修复对端持续读数据时重复 ACK 计数达不到 3、快速重传从不触发的问题（按 RFC 6675 判定 SACK 重复 ACK）',
-      '用 SACK 记分板替换原有的 SACK 分段释放逻辑，修复序号截断、区间边界错误与对端反悔时连接卡死',
-      '修正零窗口探测、超时恢复、FIN 与 Nagle 在丢包恢复期间的若干问题',
+      '局域网丢包后不再固定等待 1.5 秒才重传，重传时间随实际网络时延自动调整',
+      '开启 SACK 时，丢包能通过快速重传及时恢复，不必等到超时',
+      '修复丢包恢复过程中数据可能丢失、连接卡死的问题',
+      '修复接收方窗口为零时连接被误断开、关闭连接时数据被截断等问题',
     ],
     kernel: 'ECS 3.9.2（master，2026-12-18 起）',
     status: 'merged',
@@ -85,12 +86,12 @@ export const osChanges: OsChange[] = [
     date: '2026-12-18',
     module: 'timestamp',
     type: 'fix',
-    title: '时间同步：clock_gettime 耗时过长与发送时间戳若干问题修复',
+    title: '时间同步与时间戳修复：取时间不再卡顿，时间戳更可靠',
     items: [
-      '时间规整由逐秒循环改为一次除法取模，修复大时间偏移下 `clock_gettime` 耗时可能超过 100 ms',
-      '网卡发送失败时上报发送时间戳丢弃事件，应用不再空等时间戳',
-      '修复 AF_PACKET 发送失败路径与 PACKET_MMAP 接收环帧指针推进时机',
-      '发送时间戳邮箱改为首次开启时间戳时按需创建',
+      '系统时间被大幅调整后，clock_gettime 不再出现 100 ms 以上的耗时',
+      '报文发送失败时，应用能及时收到时间戳丢失通知，不再一直等待',
+      '使用 PACKET_MMAP 收包时，丢包场景下的读取位置不再错乱',
+      '未开启时间戳功能的连接不再额外占用系统资源',
     ],
     kernel: 'ECS 3.9.2（master，2026-12-18 起）',
     status: 'merged',

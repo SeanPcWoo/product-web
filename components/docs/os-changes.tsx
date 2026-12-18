@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, GitBranch, GitCommitHorizontal, GitMerge, Search } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import {
   osChanges,
   osChangeStatus,
@@ -38,7 +38,7 @@ export function OsModuleGrid() {
                   <span className="ml-2 text-fd-foreground">{latest.title}</span>
                 </>
               ) : (
-                <span className="text-fd-muted-foreground">暂无修改</span>
+                <span className="text-fd-muted-foreground">暂无更新</span>
               )}
             </div>
           </Link>
@@ -48,7 +48,7 @@ export function OsModuleGrid() {
   );
 }
 
-/* ───────────── 修改记录：按模块 / 状态筛选、关键字搜索 ───────────── */
+/* ───────────── 更新记录：按模块 / 状态筛选、关键字搜索 ───────────── */
 function renderInline(text: string) {
   return text.split(/(`[^`]+`)/g).map((part, i) =>
     part.startsWith('`') ? (
@@ -124,7 +124,7 @@ export function OsChangeLog() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="搜索修改、内核版本、产品…"
+            placeholder="搜索更新、内核版本、产品…"
             className="h-8 w-56 rounded-lg border border-fd-border bg-fd-card pr-2 pl-8 text-xs text-fd-foreground outline-none placeholder:text-fd-muted-foreground focus:border-brand/50"
           />
         </label>
@@ -158,23 +158,8 @@ export function OsChangeLog() {
                     ))}
                   </ul>
                 )}
-                {(c.commit || c.branch || c.products || c.href) && (
+                {(c.products || c.href) && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-fd-border pt-2.5 text-xs">
-                    {c.mr && (
-                      <span className="inline-flex items-center gap-1 font-mono text-fd-muted-foreground" title="libsylixos 合并请求">
-                        <GitMerge className="size-3.5" /> {c.mr}
-                      </span>
-                    )}
-                    {c.branch && (
-                      <span className="inline-flex items-center gap-1 font-mono text-fd-muted-foreground" title="libsylixos 来源分支">
-                        <GitBranch className="size-3.5" /> {c.branch}
-                      </span>
-                    )}
-                    {c.commit && (
-                      <span className="inline-flex items-center gap-1 font-mono text-fd-muted-foreground">
-                        <GitCommitHorizontal className="size-3.5" /> {c.commit}
-                      </span>
-                    )}
                     {c.products && (
                       <span className="inline-flex flex-wrap items-center gap-1.5 text-fd-muted-foreground">
                         相关产品：
@@ -196,7 +181,7 @@ export function OsChangeLog() {
             </li>
           );
         })}
-        {list.length === 0 && <li className="text-sm text-fd-muted-foreground">没有符合条件的修改记录</li>}
+        {list.length === 0 && <li className="text-sm text-fd-muted-foreground">没有符合条件的更新记录</li>}
       </ol>
     </div>
   );

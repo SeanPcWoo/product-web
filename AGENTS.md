@@ -37,7 +37,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 | 芯片适配 | `lib/data/chips.ts` | 首页统计数字与芯片矩阵 |
 | 发布记录 | `lib/data/changelog.ts` | 首页「最新发布」与 `/changelog`，按日期倒序在顶部追加 |
 | 研发路线图 | `lib/data/roadmap.ts` | `/roadmap` 与首页「研发进行时」，改完更新 `roadmapMeta.updated` |
-| 内核网络修改 | `lib/data/os-changes.ts` | `/docs/os-network` 与首页「操作系统网络」磁贴 |
+| 内核网络更新记录 | `lib/data/os-changes.ts` | `/docs/os-network` 与首页「操作系统网络」磁贴；`items` 只写用户可感知的效果，实现细节写在 `href` 详情页 |
 | 组件版本号 | `docs/public/versions.json` | 由 Jenkins（`scripts/update_version.py`）自动更新，路径不可改 |
 | 文档 | `content/docs/<产品线>/*.mdx` | 侧边栏由同目录 `meta.json` 定义 |
 
